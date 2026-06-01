@@ -2,16 +2,30 @@ appId: ${MAESTRO_APP_ID}
 ---
 - tapOn:
     id: "home_screen-settings"
-- tapOn: "Remove this device"
+- tapOn: "Supprimer cet appareil"
 # Give the screen the time to work out what the user has to be asked before removing the device
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: build/maestro/900-SignOutScreen
 # Ensure pressing back cancels
 - back
-- tapOn: "Remove this device"
+- tapOn: "Supprimer cet appareil"
 - waitForAnimationToEnd:
     timeout: 3000
+# Ensure cancel cancels
+- tapOn: "Annuler"
+- tapOn: "Supprimer cet appareil"
+- tapOn:
+    id: "sign-out-submit"
+# Cancel the dialog cancels the logout
+- tapOn:
+    id: "dialog-negative"
+
+- tapOn:
+    id: "sign-out-submit"
+- tapOn:
+    id: "dialog-positive"
+# Element X - New tests bellow
 # The question depends on the account: another verified device, or only a recovery key, or no recovery at all.
 - runFlow:
     when:
