@@ -9,9 +9,9 @@ appId: ${MAESTRO_APP_ID}
     while:
       visible: 'aRoomName'
     commands:
-      - longPressOn: 'aRoomName'
+      - longPressOn: "aRoomName"
       - tapOn:
-          text: "Leave room"
+          text: "Quitter le salon"
           index: 0
       - tapOn:
           id: "dialog-positive"
@@ -24,7 +24,7 @@ appId: ${MAESTRO_APP_ID}
     commands:
       - longPressOn: ${MAESTRO_INVITEE1_MXID.substring(1, MAESTRO_INVITEE1_MXID.indexOf(':'))}
       - tapOn:
-          text: "Leave room"
+          text: "Quitter le salon"
           index: 0
       - tapOn:
           id: "dialog-positive"
