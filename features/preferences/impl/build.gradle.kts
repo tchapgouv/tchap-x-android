@@ -53,6 +53,9 @@ android {
 setupDependencyInjection()
 
 dependencies {
+    // :tchap: Avatar status generator
+    implementation(projects.appconfig)
+    // :tchap: end
     implementation(projects.libraries.androidutils)
     implementation(projects.libraries.core)
     implementation(projects.libraries.architecture)

@@ -227,6 +227,9 @@ class ConfigureRoomPresenter(
                             cameraPermissionState.eventSink(PermissionsEvent.RequestPermissions)
                         }
                         AvatarAction.Remove -> dataStore.setAvatarUri(uri = null)
+                        // :tchap: Avatar status generator - Only available in user profile editing
+                        AvatarAction.GenerateStatus -> Unit
+                        // :tchap: end
                     }
                 }
                 is ConfigureRoomEvent.SetParentSpace -> {
