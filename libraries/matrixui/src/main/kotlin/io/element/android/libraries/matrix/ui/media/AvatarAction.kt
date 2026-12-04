@@ -12,6 +12,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import io.element.android.libraries.designsystem.icons.CompoundDrawables
+import io.element.android.libraries.matrix.ui.R
 import io.element.android.libraries.ui.strings.CommonStrings
 
 @Immutable
@@ -29,6 +30,13 @@ sealed class AvatarAction(
         titleResId = CommonStrings.action_choose_photo,
         iconResourceId = CompoundDrawables.ic_compound_image,
     )
+
+    // :tchap: Avatar status generator - Add action to open the avatar generator web tool
+    data object GenerateStatus : AvatarAction(
+        titleResId = R.string.tchap_screen_edit_profile_generate_status,
+        iconResourceId = CompoundDrawables.ic_compound_pop_out,
+    )
+    // :tchap: end
 
     data object Remove : AvatarAction(
         titleResId = CommonStrings.action_remove,

@@ -157,6 +157,9 @@ class RoomDetailsEditPresenter(
                             temporaryUriDeleter.delete(roomAvatarUriEdited?.toUri())
                             roomAvatarUriEdited = null
                         }
+                        // :tchap: Avatar status generator - Only available in user profile editing
+                        AvatarAction.GenerateStatus -> Unit
+                        // :tchap: end
                     }
                 }
 

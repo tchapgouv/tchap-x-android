@@ -25,4 +25,6 @@
 <resources>
     <!-- tchap discussion -->
     <string name="tchap_contact_external">Invité Externe</string>
+    <!-- tchap edit profile -->
+    <string name="tchap_screen_edit_profile_generate_status">Générer un statut</string>
 </resources>
