@@ -61,9 +61,9 @@ You don’t have any unread messages!"</string>
   <string name="screen_search_empty_state_message">"Search for chats and messages"</string>
   <string name="screen_search_empty_state_title">"Start searching…"</string>
   <string name="screen_search_from_your_messages_header">"From your messages"</string>
-  <string name="screen_search_history_limit_message">"Search runs on your device, so your encrypted messages stay private.
-Your device keeps the most recent 3 months of messages, so older messages can’t be searched yet."</string>
-  <string name="screen_search_history_limit_title">"Search covers the last 3 months"</string>
+  <string name="screen_search_history_limit_message">"Search is performed directly on your device and covers the most recent messages in each of your conversations (approximately the last 3 months).
+We are working on enabling searches without any time limitations."</string>
+  <string name="screen_search_history_limit_title">"Search covers the most recent messages"</string>
   <string name="screen_search_messages_no_results_message">"There are no results for “%1$s” in your recent messages."</string>
   <string name="screen_search_messages_no_results_title">"No results in the last 3 months"</string>
   <string name="screen_search_no_results_message">"There are no results for “%1$s”. Try a new search term."</string>
