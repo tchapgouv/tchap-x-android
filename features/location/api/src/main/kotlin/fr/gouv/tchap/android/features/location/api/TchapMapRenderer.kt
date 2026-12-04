@@ -36,9 +36,10 @@ interface TchapMapRenderer {
     fun getStaticMapFileFromLocation(locationUiData: LocationUiData): File
 
     /**
-     * Generates a map snapshot for the given LocationUiData.
+     * Generates a map snapshot for the given LocationUiData if not already cached.
      *
      * @param locationUiData LocationUiData to generate the snapshot for
+     * @return true if a valid snapshot file is available on disk, false otherwise.
      */
-    suspend fun generateMapSnapshot(locationUiData: LocationUiData)
+    suspend fun generateMapSnapshot(locationUiData: LocationUiData): Boolean
 }
