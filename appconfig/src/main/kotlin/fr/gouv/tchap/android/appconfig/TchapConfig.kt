@@ -26,4 +26,5 @@ package fr.gouv.tchap.android.appconfig
 
 object TchapConfig {
     const val SERVICE_STATUS_URL = "https://status.tchap.numerique.gouv.fr"
+    const val AVATAR_GENERATOR_URL = "https://outils.tchap.numerique.gouv.fr/avatar/"
 }

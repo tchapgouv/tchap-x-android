@@ -109,6 +109,9 @@ class EditUserProfilePresenterTest {
             assertThat(initialState.avatarActions).containsExactly(
                 AvatarAction.ChoosePhoto,
                 AvatarAction.TakePhoto,
+                // :tchap: Avatar status generator
+                AvatarAction.GenerateStatus,
+                // :tchap: end
                 AvatarAction.Remove
             )
             assertThat(initialState.saveButtonEnabled).isFalse()
@@ -130,6 +133,23 @@ class EditUserProfilePresenterTest {
             closeLambda.assertions().isCalledOnce()
         }
     }
+
+    // :tchap: Avatar status generator
+    @Test
+    fun `present - generate status invokes the expected navigator callback`() = runTest {
+        val user = aMatrixUser(avatarUrl = AN_AVATAR_URL)
+        val openAvatarGeneratorLambda = lambdaRecorder<Unit> {}
+        val presenter = createEditUserProfilePresenter(
+            matrixUser = user,
+            navigator = FakeEditUserProfileNavigator(openAvatarGeneratorLambda = openAvatarGeneratorLambda),
+        )
+        presenter.test {
+            val initialState = awaitItem()
+            initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.GenerateStatus))
+            openAvatarGeneratorLambda.assertions().isCalledOnce()
+        }
+    }
+    // :tchap: end
 
     @Test
     fun `present - exit without unsaved changes`() = runTest {

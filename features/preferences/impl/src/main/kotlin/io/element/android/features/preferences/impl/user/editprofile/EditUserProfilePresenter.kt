@@ -92,6 +92,9 @@ class EditUserProfilePresenter(
                 listOfNotNull(
                     AvatarAction.TakePhoto,
                     AvatarAction.ChoosePhoto,
+                    // :tchap: Avatar status generator - Add action to open the avatar generator web tool
+                    AvatarAction.GenerateStatus,
+                    // :tchap: end
                     AvatarAction.Remove.takeIf { userAvatarUri != null },
                 ).toImmutableList()
             }
@@ -142,6 +145,9 @@ class EditUserProfilePresenter(
                             temporaryUriDeleter.delete(userAvatarUri?.toUri())
                             userAvatarUri = null
                         }
+                        // :tchap: Avatar status generator - Open avatar generator web tool
+                        AvatarAction.GenerateStatus -> navigator.openAvatarGenerator()
+                        // :tchap: end
                     }
                 }
                 is EditUserProfileEvent.UpdateDisplayName -> userDisplayName = event.name
