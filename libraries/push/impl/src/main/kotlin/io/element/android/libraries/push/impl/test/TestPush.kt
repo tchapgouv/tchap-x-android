@@ -12,7 +12,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
-import io.element.android.libraries.push.impl.BuildConfig
 import io.element.android.libraries.push.impl.pushgateway.PushGatewayNotifyRequest
 import io.element.android.libraries.pushproviders.api.Config
 
@@ -28,7 +27,10 @@ class DefaultTestPush(
         pushGatewayNotifyRequest.execute(
             PushGatewayNotifyRequest.Params(
                 url = config.url,
-                appId = BuildConfig.PUSHER_APP_ID,
+                // :tchap: Test UnifiedPush WebPush appId - Force staging webpush app_id
+                // appId = BuildConfig.PUSHER_APP_ID,
+                appId = "fr.gouv.tchap.staging.webpush",
+                // :tchap: end
                 pushKey = config.pushKey,
                 eventId = TEST_EVENT_ID,
                 roomId = TEST_ROOM_ID,
