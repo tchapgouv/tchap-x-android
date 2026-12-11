@@ -25,6 +25,7 @@ import io.element.android.libraries.matrix.api.room.RoomInfo
 import io.element.android.libraries.matrix.api.room.RoomMembersState
 import io.element.android.libraries.matrix.api.room.RoomNotificationSettingsState
 import io.element.android.libraries.matrix.api.room.SendQueueUpdate
+import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
 import io.element.android.libraries.matrix.api.room.history.RoomHistoryVisibility
 import io.element.android.libraries.matrix.api.room.join.JoinRule
 import io.element.android.libraries.matrix.api.room.knock.KnockRequest
@@ -59,6 +60,7 @@ class FakeJoinedRoom(
     override val roomNotificationSettingsStateFlow: StateFlow<RoomNotificationSettingsState> =
         MutableStateFlow(RoomNotificationSettingsState.Unknown),
     override val knockRequestsFlow: Flow<List<KnockRequest>> = MutableStateFlow(emptyList()),
+    override val thirdPartyInvitesFlow: Flow<List<ThirdPartyInvite>> = MutableStateFlow(emptyList()),
     override val threadsListService: FakeThreadsListService = FakeThreadsListService(),
     private val roomNotificationSettingsService: FakeNotificationSettingsService = FakeNotificationSettingsService(),
     private var createTimelineResult: (CreateTimelineParams) -> Result<Timeline> = { lambdaError() },
@@ -95,6 +97,8 @@ class FakeJoinedRoom(
     private val stopLiveLocationShareResult: () -> Result<Unit> = { lambdaError() },
     private val sendLiveLocationResult: (String) -> Result<Unit> = { lambdaError() },
     private val setOwnMemberDisplayNameResult: (String) -> Result<Unit> = { lambdaError() },
+    private val getThirdPartyInvitesResult: (() -> Result<List<ThirdPartyInvite>>)? = null,
+    private val revokeThirdPartyInviteResult: (String) -> Result<Unit> = { lambdaError() },
 ) : JoinedRoom, BaseRoom by baseRoom {
     private val sendQueueUpdates = MutableSharedFlow<SendQueueUpdate>(extraBufferCapacity = 10)
 
@@ -104,6 +108,10 @@ class FakeJoinedRoom(
 
     fun givenRoomInfo(roomInfo: RoomInfo) {
         baseRoom.givenRoomInfo(roomInfo)
+    }
+
+    fun givenThirdPartyInvites(invites: List<ThirdPartyInvite>) {
+        (thirdPartyInvitesFlow as MutableStateFlow).value = invites
     }
 
     override suspend fun createTimeline(createTimelineParams: CreateTimelineParams): Result<Timeline> = simulateLongTask {
@@ -133,6 +141,15 @@ class FakeJoinedRoom(
 
     override suspend fun inviteUsersByEmail(emails: List<String>): Result<Unit> {
         TODO("Not yet implemented")
+    }
+
+    override suspend fun getThirdPartyInvites(): Result<List<ThirdPartyInvite>> = simulateLongTask {
+        getThirdPartyInvitesResult?.invoke()
+            ?: Result.success((thirdPartyInvitesFlow as? StateFlow<List<ThirdPartyInvite>>)?.value.orEmpty())
+    }
+
+    override suspend fun revokeThirdPartyInvite(token: String): Result<Unit> = simulateLongTask {
+        revokeThirdPartyInviteResult(token)
     }
 
     override suspend fun updateAvatar(mimeType: String, data: ByteArray): Result<Unit> = simulateLongTask {

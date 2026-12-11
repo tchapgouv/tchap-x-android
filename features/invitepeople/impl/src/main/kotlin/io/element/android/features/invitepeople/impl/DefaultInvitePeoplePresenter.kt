@@ -49,6 +49,7 @@ import io.element.android.libraries.matrix.api.encryption.identity.IdentityState
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomMember
 import io.element.android.libraries.matrix.api.room.RoomMembershipState
+import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
 import io.element.android.libraries.matrix.api.room.filterMembers
 import io.element.android.libraries.matrix.api.room.history.RoomHistoryVisibility
 import io.element.android.libraries.matrix.api.room.join.JoinRule
@@ -169,16 +170,23 @@ class DefaultInvitePeoplePresenter(
             }
         }
 
+        val thirdPartyInvites by produceState<ImmutableList<ThirdPartyInvite>>(persistentListOf(), room.dataOrNull()) {
+            room.dataOrNull()?.thirdPartyInvitesFlow?.collect { invites ->
+                value = invites.toImmutableList()
+            }
+        }
+
         LaunchedEffect(room.isSuccess()) {
             room.dataOrNull()?.let {
                 fetchMembers(it, roomMembers)
             }
         }
         val searchQuery = queryState.text.toString()
-        LaunchedEffect(searchQuery, roomMembers) {
+        LaunchedEffect(searchQuery, roomMembers, thirdPartyInvites) {
             performSearch(
                 searchResults = searchResults,
                 roomMembers = roomMembers,
+                thirdPartyInvites = thirdPartyInvites,
                 selectedUsers = selectedUsers,
                 showSearchLoader = showSearchLoader,
                 searchQuery = searchQuery
@@ -413,6 +421,7 @@ class DefaultInvitePeoplePresenter(
     private suspend fun performSearch(
         searchResults: MutableState<SearchBarResultState<ImmutableList<InvitableUser>>>,
         roomMembers: MutableState<AsyncData<ImmutableList<RoomMember>>>,
+        thirdPartyInvites: ImmutableList<ThirdPartyInvite>,
         selectedUsers: MutableState<ImmutableList<MatrixUser>>,
         showSearchLoader: MutableState<Boolean>,
         searchQuery: String,
@@ -429,7 +438,11 @@ class DefaultInvitePeoplePresenter(
                 else -> SearchBarResultState.Results(state.results.map { result ->
                     val existingMembership = joinedMembers.firstOrNull { j -> j.userId == result.matrixUser.userId }?.membership
                     val isJoined = existingMembership == RoomMembershipState.JOIN
-                    val isInvited = existingMembership == RoomMembershipState.INVITE
+                    val candidateThirdPartyName = result.matrixUser.displayName ?: result.matrixUser.userId.value
+                    val isInvitedByThirdParty = result.isUnresolved && thirdPartyInvites.any { invite ->
+                        invite.displayName.equals(candidateThirdPartyName, ignoreCase = true)
+                    }
+                    val isInvited = existingMembership == RoomMembershipState.INVITE || isInvitedByThirdParty
                     InvitableUser(
                         matrixUser = result.matrixUser,
                         isSelected = selectedUsers.value.contains(result.matrixUser),

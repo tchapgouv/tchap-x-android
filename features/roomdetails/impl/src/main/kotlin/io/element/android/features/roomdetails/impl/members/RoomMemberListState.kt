@@ -10,11 +10,14 @@ package io.element.android.features.roomdetails.impl.members
 
 import androidx.compose.foundation.text.input.TextFieldState
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationState
+import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.core.bool.orFalse
 import io.element.android.libraries.matrix.api.encryption.identity.IdentityState
 import io.element.android.libraries.matrix.api.room.RoomMember
+import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
 data class RoomMemberListState(
@@ -25,6 +28,10 @@ data class RoomMemberListState(
     val canInvite: Boolean,
     val selectedSection: SelectedSection,
     val moderationState: RoomMemberModerationState,
+    val canRevokeThirdPartyInvite: Boolean = false,
+    val selectedThirdPartyInvite: ThirdPartyInvite? = null,
+    val showThirdPartyInviteActionsSheet: Boolean = false,
+    val revokeThirdPartyInviteAction: AsyncAction<Unit> = AsyncAction.Uninitialized,
     val eventSink: (RoomMemberListEvent) -> Unit,
 ) {
     val showBannedSection: Boolean = moderationState.permissions.canBan && roomMembers.dataOrNull()?.banned?.isNotEmpty() == true
@@ -37,12 +44,13 @@ enum class SelectedSection {
 
 data class RoomMembers(
     val invited: ImmutableList<RoomMemberWithIdentityState>,
+    val thirdPartyInvites: ImmutableList<ThirdPartyInvite> = persistentListOf(),
     val joined: ImmutableList<RoomMemberWithIdentityState>,
     val banned: ImmutableList<RoomMemberWithIdentityState>,
 ) {
     fun isEmpty(section: SelectedSection): Boolean {
         return when (section) {
-            SelectedSection.MEMBERS -> invited.isEmpty() && joined.isEmpty()
+            SelectedSection.MEMBERS -> invited.isEmpty() && thirdPartyInvites.isEmpty() && joined.isEmpty()
             SelectedSection.BANNED -> banned.isEmpty()
         }
     }
@@ -57,6 +65,9 @@ data class RoomMembers(
         }
         return RoomMembers(
             invited = invited.filter(filterPredicate).toImmutableList(),
+            thirdPartyInvites = thirdPartyInvites.filter { invite ->
+                invite.displayName.contains(query, ignoreCase = true)
+            }.toImmutableList(),
             joined = joined.filter(filterPredicate).toImmutableList(),
             banned = banned.filter(filterPredicate).toImmutableList(),
         )

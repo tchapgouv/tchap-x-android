@@ -121,3 +121,9 @@ We wrap the `matrix-rust-sdk` to isolate the UI from the underlying SDK.
 - Naming: SDK `Room` → `JoinedRoom` or `RoomInfo`.
 - Type Mapping: Map Rust SDK types to Kotlin data classes in the `api` module to avoid leaking `MatrixRustSDK` into the UI.
 - Always follow Kotlin naming conventions (e.g., `userId` instead of `userID`).
+
+---
+
+## Builds & tests
+- Never launch a Gradle build (`./gradlew`, compilation, synchronization, or tests) on your own initiative.
+- Stick to modifying the code, and let me handle running the compilation manually within Android Studio.

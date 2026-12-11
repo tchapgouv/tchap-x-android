@@ -25,6 +25,7 @@ import io.element.android.libraries.matrix.api.room.CurrentUserMembership
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomMembersState
 import io.element.android.libraries.matrix.api.room.RoomMembershipState
+import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
 import io.element.android.libraries.matrix.api.user.MatrixUser
 import io.element.android.libraries.matrix.test.AN_EXCEPTION
 import io.element.android.libraries.matrix.test.A_ROOM_ID
@@ -220,6 +221,64 @@ internal class DefaultInvitePeoplePresenterTest {
             val otherUsers = users.minus(userWhoShouldBeInvited!!).minus(userWhoShouldBeJoined!!)
             assertThat(otherUsers.none { it.isAlreadyInvited }).isTrue()
             assertThat(otherUsers.none { it.isAlreadyJoined }).isTrue()
+        }
+    }
+
+    @Test
+    fun `present - marks email 3PID result as already invited when present in pending third-party invites`() = runTest {
+        val pendingEmailUser = MatrixUser(
+            userId = UserId("@alice@example.org:example.org"),
+            displayName = "alice@example.org",
+        )
+        val newEmailUser = MatrixUser(
+            userId = UserId("@bob@example.org:example.org"),
+            displayName = "bob@example.org",
+        )
+        val room = FakeJoinedRoom().apply {
+            givenRoomMembersState(RoomMembersState.Ready(aRoomMemberList()))
+            givenThirdPartyInvites(
+                listOf(
+                    ThirdPartyInvite(
+                        token = "tok_alice",
+                        displayName = "Alice@example.org",
+                        sender = A_USER_ID,
+                    )
+                )
+            )
+        }
+        val repository = FakeUserRepository()
+        val presenter = createDefaultInvitePeoplePresenter(
+            userRepository = repository,
+            joinedRoom = room,
+            coroutineDispatchers = testCoroutineDispatchers(useUnconfinedTestDispatcher = true),
+        )
+
+        presenter.test {
+            val initialState = awaitItemAsDefault()
+            skipItems(1)
+
+            initialState.searchQuery.setTextAndPlaceCursorAtEnd("example.org")
+            skipItems(1)
+
+            repository.emitState(
+                results = listOf(
+                    UserSearchResult(pendingEmailUser, isUnresolved = true),
+                    UserSearchResult(newEmailUser, isUnresolved = true),
+                )
+            )
+
+            val resultState = awaitItemAsDefault()
+            val users = resultState.searchResults.users()
+
+            val alreadyInvitedResult = users.find { it.matrixUser == pendingEmailUser }
+            assertThat(alreadyInvitedResult).isNotNull()
+            assertThat(alreadyInvitedResult?.isAlreadyInvited).isTrue()
+            assertThat(alreadyInvitedResult?.isAlreadyJoined).isFalse()
+
+            val newInviteResult = users.find { it.matrixUser == newEmailUser }
+            assertThat(newInviteResult).isNotNull()
+            assertThat(newInviteResult?.isAlreadyInvited).isFalse()
+            assertThat(newInviteResult?.isAlreadyJoined).isFalse()
         }
     }
 
