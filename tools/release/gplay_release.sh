@@ -28,9 +28,14 @@
 #     access to the applications to publish only (not to the whole account), with the permission
 #     "Release to testing tracks".
 
-# "beta" is the name of the open testing track in the API.
-track="beta"
-releaseNotesLanguage="en-US"
+# :tchap: Google Play auto upload - Use internal testing track and French release notes
+# # "beta" is the name of the open testing track in the API.
+# track="beta"
+# releaseNotesLanguage="en-US"
+# "internal" is the name of the internal testing track in the API.
+track="internal"
+releaseNotesLanguage="fr-FR"
+# :tchap: end
 # Exit code of the upload command when the release has been committed, but not sent for review.
 exitCodeNotSentForReview=2
 # The access token is valid for 1 hour. Renew it after this duration, in seconds, to keep a safety margin.
@@ -73,9 +78,14 @@ base64Url() {
 # Get an OAuth access token for the service account, using a JWT signed with its private key.
 # See https://developers.google.com/identity/protocols/oauth2/service-account#httprest
 authenticate() {
-  local keyFile="${ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH}"
-  [[ -n "${keyFile}" ]] || fail "ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment."
-  [[ -f "${keyFile}" ]] || fail "the file ${keyFile} (ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH) does not exist."
+# :tchap: Google Play auto upload - Use Tchap service account env var
+#   local keyFile="${ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH}"
+#   [[ -n "${keyFile}" ]] || fail "ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment."
+#   [[ -f "${keyFile}" ]] || fail "the file ${keyFile} (ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH) does not exist."
+  local keyFile="${TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH}"
+  [[ -n "${keyFile}" ]] || fail "TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment."
+  [[ -f "${keyFile}" ]] || fail "the file ${keyFile} (TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH) does not exist."
+# :tchap: end
   for tool in curl jq openssl; do
     command -v "${tool}" &> /dev/null || fail "${tool} is not installed."
   done
@@ -220,10 +230,14 @@ upload() {
 
   printf "Creating the release on the track %s...\n" "${track}"
   # The release name follows the format used by the Play Console: "versionCode (versionName)".
+  # :tchap: Google Play auto upload - Use version as release name
+  # local releaseName="${versionCode} (${version})"
+  local releaseName="${version}"
+  # :tchap: end
   local trackBody
   trackBody=$(jq -n \
     --arg track "${track}" \
-    --arg name "${versionCode} (${version})" \
+    --arg name "${releaseName}" \
     --arg versionCode "${versionCode}" \
     --arg language "${releaseNotesLanguage}" \
     --rawfile notes "${releaseNotesFile}" \
@@ -236,7 +250,10 @@ upload() {
 
   printf "\nThe release is ready:\n"
   printf " - application: %s\n" "${packageName}"
-  printf " - track: %s (open testing)\n" "${track}"
+  # :tchap: Google Play auto upload - Update track label to internal testing
+  # printf " - track: %s (open testing)\n" "${track}"
+  printf " - track: %s (internal testing)\n" "${track}"
+  # :tchap: end
   printf " - version: %s (%s)\n" "${version}" "${versionCode}"
   printf " - release notes (%s):\n%s\n\n" "${releaseNotesLanguage}" "$(cat "${releaseNotesFile}")"
   local defaultCommit="yes"
@@ -244,7 +261,10 @@ upload() {
     printf "WARNING: the following releases on the track %s will be REMOVED by this release:\n%s\n\n" "${track}" "${replacedReleases}"
     defaultCommit="no"
   fi
-  read -r -p "Commit the release to the open testing track (yes/no) default to ${defaultCommit}? " doCommit
+  # :tchap: Google Play auto upload - Update prompt label to internal testing
+  # read -r -p "Commit the release to the open testing track (yes/no) default to ${defaultCommit}? " doCommit
+  read -r -p "Commit the release to the internal testing track (yes/no) default to ${defaultCommit}? " doCommit
+  # :tchap: end
   doCommit=${doCommit:-${defaultCommit}}
   if [ "${doCommit}" != "yes" ]; then
     abortEdit "the release has not been committed."
@@ -286,9 +306,15 @@ upload() {
   fi
   editId=""
   if [[ ${sentForReview} -eq 1 ]]; then
-    printf "The release %s has been created on the open testing track, and sent for review by Google.\n" "${version}"
+    # :tchap: Google Play auto upload - Update message label to internal testing
+    # printf "The release %s has been created on the open testing track, and sent for review by Google.\n" "${version}"
+    printf "The release %s has been created on the internal testing track, and sent for review by Google.\n" "${version}"
+    # :tchap: end
   else
-    printf "The release %s has been created on the open testing track, but it has NOT been sent for review. Send it for review from \"Publishing overview\" in the Play Console.\n" "${version}"
+    # :tchap: Google Play auto upload - Update message label to internal testing
+    # printf "The release %s has been created on the open testing track, but it has NOT been sent for review. Send it for review from \"Publishing overview\" in the Play Console.\n" "${version}"
+    printf "The release %s has been created on the internal testing track, but it has NOT been sent for review. Send it for review from \"Publishing overview\" in the Play Console.\n" "${version}"
+    # :tchap: end
     exit "${exitCodeNotSentForReview}"
   fi
 }
