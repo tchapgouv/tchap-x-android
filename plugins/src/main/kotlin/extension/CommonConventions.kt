@@ -201,7 +201,7 @@ fun Project.configureTests() {
             exclude("translations/*.class")
             // The Compound screenshot tests (:libraries:compound) live in a `screenshot` package, which
             // the two patterns above do not match, so they would otherwise run on every plain unit test run.
-            // They are verified by the dedicated `verifyPaparazziDebug` task instead.
+            // They are verified by the dedicated `verifyPaparazziTchapWithpinningDebug` task instead.
             exclude("**/screenshot/**")
         }
     }
@@ -230,7 +230,7 @@ fun Project.configureScreenshots() {
         // but it also removes the reference image Paparazzi needs to honour
         // `app.cash.paparazzi.overwriteOnMaxPercentDifference` (see gradle.properties): with no existing file to
         // compare against, every screenshot is rewritten unconditionally, so renderer noise far below the
-        // threshold `verifyPaparazziDebug` accepts still rewrites the Git LFS blob of every affected screenshot.
+        // threshold `verifyPaparazziTchapWithpinningDebug` accepts still rewrites the Git LFS blob of every affected screenshot.
         //
         // Instead, let the record task keep the existing screenshots, then prune the ones belonging to a
         // preview that Paparazzi did not render at all.

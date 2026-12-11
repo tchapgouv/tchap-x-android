@@ -33,7 +33,10 @@ jobs:
         run: ./gradlew test $CI_GRADLE_ARG_PROPERTIES --continue
 
       - name: 📸 Run screenshot tests
-        run: ./gradlew verifyPaparazziDebug $CI_GRADLE_ARG_PROPERTIES --continue
+        # :tchap: Tchap specific build
+#        run: ./gradlew verifyPaparazziDebug $CI_GRADLE_ARG_PROPERTIES --continue
+        run: ./gradlew verifyPaparazziTchapWithpinningDebug $CI_GRADLE_ARG_PROPERTIES --continue
+        # :tchap: end
 
       - name: 📈 Generate kover report and verify coverage
         run: ./gradlew :koverXmlReportMerged :app:koverHtmlReportGplayDebug :app:koverVerifyAll $CI_GRADLE_ARG_PROPERTIES --continue
