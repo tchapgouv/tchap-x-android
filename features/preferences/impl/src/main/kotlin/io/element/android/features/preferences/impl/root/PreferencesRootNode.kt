@@ -45,6 +45,7 @@ class PreferencesRootNode(
         // :tchap: end
 
         fun navigateToDeveloperSettings()
+        fun navigateToMessageTextSize()
         fun navigateToLockScreenSettings()
         fun navigateToMediaSettings()
         fun navigateToLocationSettings()
@@ -98,6 +99,7 @@ class PreferencesRootNode(
             onOpenRageshakeSettings = callback::navigateToRageshakeSettings,
             // :tchap: end
             onOpenLabs = callback::navigateToLabs,
+            onOpenMessageTextSize = callback::navigateToMessageTextSize,
             onOpenLockScreenSettings = callback::navigateToLockScreenSettings,
             onOpenRageShake = callback::navigateToBugReport,
             onModerationAndSafetyClick = callback::navigateToModerationAndSafety,

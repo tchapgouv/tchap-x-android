@@ -232,7 +232,6 @@ fun aRoomInfo(
     isLowPriority: Boolean = false,
     activeCallIntentConsensus: CallIntentConsensus = CallIntentConsensus.None,
     isDm: Boolean = false,
-    fullyReadEventId: EventId? = null,
     isOpenToExternalUsers: Boolean = false,
 ) = RoomInfo(
     id = id,
@@ -273,7 +272,6 @@ fun aRoomInfo(
     isLowPriority = isLowPriority,
     activeCallIntentConsensus = activeCallIntentConsensus,
     isDm = isDm,
-    fullyReadEventId = fullyReadEventId,
     isOpenToExternalUsers = isOpenToExternalUsers,
 )
 

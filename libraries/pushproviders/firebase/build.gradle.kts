@@ -13,8 +13,6 @@ import com.android.build.api.variant.ResValue
 import config.BuildTimeConfig
 import extension.setupDependencyInjection
 import extension.testCommonDependencies
-import org.gradle.kotlin.dsl.withType
-import org.sonarqube.gradle.SonarResolverTask
 
 plugins {
     id("io.element.android-library")
@@ -94,11 +92,6 @@ androidComponents {
     }
 }
 // :tchap: end
-
-// Configure the SonarQube plugin to wait for the resource generation tasks to complete before running the analysis.
-tasks.withType<SonarResolverTask>().configureEach {
-    dependsOn("generateDebugResValues")
-}
 
 setupDependencyInjection()
 

@@ -12,6 +12,7 @@ import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.room.join.AllowRule
 import io.element.android.libraries.matrix.api.room.join.JoinRule
 import kotlinx.collections.immutable.persistentListOf
+import im.vector.app.features.analytics.plan.CreatedRoom.JoinRule as AnalyticsJoinRule
 
 /**
  * Join rule items to display in UI.
@@ -42,10 +43,26 @@ sealed interface JoinRuleItem {
      */
     fun toJoinRule(): JoinRule = when (this) {
         PrivateVisibility.Private -> JoinRule.Invite
+        // :tchap: Enable PrivateNotEncrypted room
         PrivateVisibility.PrivateNotEncrypted -> JoinRule.Invite
+        // :tchap: end
         is PrivateVisibility.Restricted -> JoinRule.Restricted(persistentListOf(AllowRule.RoomMembership(parentSpaceId)))
         is PrivateVisibility.AskToJoinRestricted -> JoinRule.KnockRestricted(persistentListOf(AllowRule.RoomMembership(parentSpaceId)))
         PublicVisibility.Public -> JoinRule.Public
         PublicVisibility.AskToJoin -> JoinRule.Knock
+    }
+
+    /**
+     * Transforms a [JoinRuleItem] option into an [AnalyticsJoinRule].
+     */
+    fun toAnalyticsJoinRule(): AnalyticsJoinRule = when (this) {
+        PrivateVisibility.Private -> AnalyticsJoinRule.Invite
+        // :tchap: Enable PrivateNotEncrypted room
+        PrivateVisibility.PrivateNotEncrypted -> AnalyticsJoinRule.Invite
+        // :tchap: end
+        is PrivateVisibility.Restricted -> AnalyticsJoinRule.Restricted
+        is PrivateVisibility.AskToJoinRestricted -> AnalyticsJoinRule.KnockRestricted
+        PublicVisibility.Public -> AnalyticsJoinRule.Public
+        PublicVisibility.AskToJoin -> AnalyticsJoinRule.Knock
     }
 }
