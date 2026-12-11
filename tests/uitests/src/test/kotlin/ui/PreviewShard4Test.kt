@@ -28,11 +28,18 @@ class PreviewShard4Test(
     @TestParameter(valuesProvider = Shard4ComposablePreviewProvider::class)
     val preview: ComposablePreview<AndroidPreviewInfo>,
 ) {
+    // :tchap: French screenshots
+    // @get:Rule
+    // val paparazziRule = PaparazziPreviewRule.createFor(preview, locale = "en")
     @get:Rule
-    val paparazziRule = PaparazziPreviewRule.createFor(preview, locale = "en")
+    val paparazziRule = PaparazziPreviewRule.createFor(preview, locale = "fr")
+    // :tchap: end
 
     @Test
     fun snapshot() {
-        ScreenshotTest.runTest(paparazzi = paparazziRule, preview = preview, localeStr = "en")
+        // :tchap: French screenshots
+        // ScreenshotTest.runTest(paparazzi = paparazziRule, preview = preview, localeStr = "en")
+        ScreenshotTest.runTest(paparazzi = paparazziRule, preview = preview, localeStr = "fr")
+        // :tchap: end
     }
 }

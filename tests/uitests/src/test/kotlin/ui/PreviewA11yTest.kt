@@ -32,12 +32,18 @@ class PreviewA11yTest(
     @get:Rule
     val paparazziRule = PaparazziPreviewRule.createFor(
         preview = preview,
-        locale = "en",
+        // :tchap: French screenshots
+        // locale = "en",
+        locale = "fr",
+        // :tchap: end
         renderExtensions = setOf(AccessibilityRenderExtension()),
     )
 
     @Test
     fun snapshot() {
-        ScreenshotTest.runTest(paparazzi = paparazziRule, preview = preview, localeStr = "en")
+        // :tchap: French screenshots
+        // ScreenshotTest.runTest(paparazzi = paparazziRule, preview = preview, localeStr = "en")
+        ScreenshotTest.runTest(paparazzi = paparazziRule, preview = preview, localeStr = "fr")
+        // :tchap: end
     }
 }
