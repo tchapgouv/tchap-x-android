@@ -36,12 +36,9 @@ import io.element.android.libraries.matrix.test.A_HOMESERVER_URL
 import io.element.android.libraries.matrix.test.A_USER_ID
 import io.element.android.libraries.matrix.test.auth.FakeOAuthRedirectUrlProvider
 import io.element.android.libraries.matrix.test.core.aBuildMeta
-<<<<<<< HEAD
-import io.element.android.libraries.network.useragent.SimpleUserAgentProvider
-=======
 import io.element.android.libraries.matrix.test.network.FakeHttpClientFactory
 import io.element.android.libraries.matrix.test.paths.FakeUnusedSessionPathsCleaner
->>>>>>> main-element
+import io.element.android.libraries.network.useragent.SimpleUserAgentProvider
 import io.element.android.libraries.sessionstorage.api.SessionStore
 import io.element.android.libraries.sessionstorage.test.InMemorySessionStore
 import io.element.android.libraries.workmanager.test.FakeWorkManagerScheduler
@@ -472,14 +469,12 @@ class RustMatrixAuthenticationServiceTest {
             ),
             enterpriseService = enterpriseService,
             featureFlagService = FakeFeatureFlagService(),
-<<<<<<< HEAD
+            // :tchap: Add FakeProxyProvide
             proxyProvider = FakeProxyProvider(),
-            clientEnterpriseHook = {},
-=======
+            // :tchap: end
             clientEnterpriseHook = clientEnterpriseHook,
             unusedSessionPathsCleaner = unusedSessionPathsCleaner,
             httpClientFactory = FakeHttpClientFactory(),
->>>>>>> main-element
         )
     }
 }

@@ -76,20 +76,13 @@ jobs:
               warnings.push("You seem to have made changes to some images. Please consider using a vector drawable.");
             }
 
-<<<<<<< HEAD
             // :tchap: Disable PR checks for translations in Tchap
-//             if (!TRANSLATION_ALLOW_LIST.includes(pr.user.login) && paths.some(path => path.endsWith("translations.xml"))) {
-//               failures.push("Some translation files have been edited. Only user `ElementBot` (i.e. translations coming from Localazy) is allowed to do that. " +
+            // Translations come from Localazy. Members and collaborators (including the bot syncing the translations) are trusted.
+//             if (!["MEMBER", "COLLABORATOR"].includes(pr.author_association) && paths.some(path => path.endsWith("translations.xml"))) {
+//               failures.push("Changes to translated strings detected. Please make these through Localazy. " +
 //                 "Please read more about translations management [in the doc](https://github.com/element-hq/element-x-android/blob/develop/CONTRIBUTING.md#strings).");
 //             }
             // :tchap: end
-=======
-            // Translations come from Localazy. Members and collaborators (including the bot syncing the translations) are trusted.
-            if (!["MEMBER", "COLLABORATOR"].includes(pr.author_association) && paths.some(path => path.endsWith("translations.xml"))) {
-              failures.push("Changes to translated strings detected. Please make these through Localazy. " +
-                "Please read more about translations management [in the doc](https://github.com/element-hq/element-x-android/blob/develop/CONTRIBUTING.md#strings).");
-            }
->>>>>>> main-element
 
             warnings.forEach(warning => core.warning(warning));
             failures.forEach(failure => core.error(failure));

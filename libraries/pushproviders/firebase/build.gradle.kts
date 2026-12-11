@@ -45,7 +45,6 @@ android {
     // :tchap: end
 }
 
-<<<<<<< HEAD
 // :tchap: Push config for Gateway URL & Variants
 androidComponents {
     onVariants { variant ->
@@ -94,13 +93,6 @@ androidComponents {
 }
 // :tchap: end
 
-// Configure the SonarQube plugin to wait for the resource generation tasks to complete before running the analysis.
-tasks.withType<SonarResolverTask>().configureEach {
-    dependsOn("generateDebugResValues")
-}
-
-=======
->>>>>>> main-element
 setupDependencyInjection()
 
 dependencies {

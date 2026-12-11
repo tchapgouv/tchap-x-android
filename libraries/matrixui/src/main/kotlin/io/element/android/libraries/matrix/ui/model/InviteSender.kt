@@ -30,22 +30,7 @@ data class InviteSender(
     @Composable
     @ReadOnlyComposable
     fun annotatedString(): AnnotatedString {
-<<<<<<< HEAD
         // TCHAP TODO should be changed to hide the user id
-        return stringResource(R.string.screen_invites_invited_you, displayName, userId.value).let { text ->
-            val senderNameStart = stringResource(R.string.screen_invites_invited_you).indexOf($$"%1$s")
-            AnnotatedString(
-                text = text,
-                spanStyles = listOf(
-                    AnnotatedString.Range(
-                        SpanStyle(
-                            fontWeight = FontWeight.Medium,
-                            color = ElementTheme.colors.textPrimary
-                        ),
-                        start = senderNameStart,
-                        end = senderNameStart + displayName.length
-                    )
-=======
         val text = stringResource(R.string.screen_invites_invited_you, displayName, userId.value)
         val senderNameStart = stringResource(R.string.screen_invites_invited_you).indexOf($$"%1$s")
         return AnnotatedString(
@@ -58,7 +43,6 @@ data class InviteSender(
                     ),
                     start = senderNameStart,
                     end = senderNameStart + displayName.length
->>>>>>> main-element
                 )
             )
         )

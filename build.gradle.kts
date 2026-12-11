@@ -39,18 +39,11 @@ dependencyAnalysis {
 // Register quality check tasks.
 tasks.register("runQualityChecks") {
     dependsOn(":tests:konsist:testDebugUnitTest")
-<<<<<<< HEAD
+    // :tchap: Specific Tchap build
+//    dependsOn(":app:lintGplayDebug")
     dependsOn(":app:lintGplayTchapWithpinningDebug")
-    project.subprojects {
-        tasks.findByPath("$path:lintDebug")?.let { dependsOn(it) }
-        tasks.findByName("detekt")?.let { dependsOn(it) }
-        tasks.findByName("ktlintCheck")?.let { dependsOn(it) }
-        // tasks.findByName("buildHealth")?.let { dependsOn(it) }
-    }
-=======
-    dependsOn(":app:lintGplayDebug")
+    // :tchap: end
     // The quality checks of the other projects are run by their own `runQualityChecks` task, see `configureCommonQualityChecks`.
->>>>>>> main-element
     dependsOn("checkDocs")
     // Note: settings.gradle.kts makes sure all checks run even if some fail
 }

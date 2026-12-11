@@ -9,13 +9,11 @@ permissions: {}
 
 # Enrich gradle.properties for CI/CD
 env:
-<<<<<<< HEAD
-  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6750m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -Dkotlin.daemon.jvm.options=-Xmx4g -Dsonar.gradle.skipCompile=true
-  CI_GRADLE_ARG_PROPERTIES: --no-configuration-cache
-=======
-  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -Dkotlin.daemon.jvm.options=-Xmx4g
+#  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -Dkotlin.daemon.jvm.options=-Xmx4g
+#  CI_GRADLE_ARG_PROPERTIES: ""
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6750m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -Dkotlin.daemon.jvm.options=-Xmx4g
+#  CI_GRADLE_ARG_PROPERTIES: --no-configuration-cache
   CI_GRADLE_ARG_PROPERTIES: ""
->>>>>>> main-element
 
 jobs:
   record:

@@ -9,11 +9,8 @@
 package io.element.android.features.securebackup.impl.enter
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-<<<<<<< HEAD
 import io.element.android.features.logout.api.direct.aDirectLogoutState
-=======
 import io.element.android.features.securebackup.impl.setup.views.A_FORMATTED_RECOVERY_KEY
->>>>>>> main-element
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyUserStory
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyViewState
 import io.element.android.libraries.architecture.AsyncAction

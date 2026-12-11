@@ -376,20 +376,10 @@ private fun MemberRow(
                 }
             }
             // Id
-<<<<<<< HEAD
-            // TCHAP show the Matrix Id depending of feature flag showMatrixId
-            if (LocalShowMatrixId.current) {
-                userId?.let {
-                    Text(
-                        text = userId,
-                        color = ElementTheme.colors.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = ElementTheme.typography.fontBodySmRegular,
-                    )
-                }
-=======
-            if (userId != null) {
+            // :tchap: Show the Matrix Id depending of feature flag showMatrixId
+//            if (userId != null) {
+            if (LocalShowMatrixId.current && userId != null) {
+                // :tchap: end
                 Text(
                     text = userId,
                     color = ElementTheme.colors.textSecondary,
@@ -397,7 +387,6 @@ private fun MemberRow(
                     overflow = TextOverflow.Ellipsis,
                     style = ElementTheme.typography.fontBodySmRegular,
                 )
->>>>>>> main-element
             }
         }
         trailingContent?.invoke()

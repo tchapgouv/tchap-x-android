@@ -32,13 +32,9 @@ import kotlin.random.Random
 
 @ContributesBinding(AppScope::class)
 class DefaultEnterpriseService(
-<<<<<<< HEAD
     // :tchap: Get a random HomeServeur from a known list to determine account HomeServer
     private val homeserverConfiguration: HomeserverConfiguration,
     // :tchap: end
-    private val temporaryMatrixClientFactory: TemporaryMatrixClientFactory,
-=======
->>>>>>> main-element
     private val jsonProvider: JsonProvider,
     private val dispatchers: CoroutineDispatchers,
     private val httpClientFactory: HttpClient.Factory,

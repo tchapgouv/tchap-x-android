@@ -34,7 +34,11 @@ class DefaultLogFolderProvider(
                 // When no account is signed in, use the configuration which applies when there is no session.
                 val sessionIds = sessions.map { SessionId(it.userId) }.ifEmpty { listOf(null) }
                 combine(
-                    sessionIds.map { enterpriseService.bugReportHttpUrlFlow(it) }
+                    // :tchap: Custom Bug report path
+//                    sessionIds.map { enterpriseService.bugReportHttpUrlFlow(it) }
+                    // TODO : TCHAP - Maybe define a default server to send bug report when no account is signed in (actually default Element)
+                    sessionIds.map { enterpriseService.bugReportHttpUrlFlow(it, null) }
+                    // :tchap: end
                 ) { urls ->
                     computeLogFolder(urls.toList(), defaultBugReportUrl)
                 }

@@ -189,6 +189,9 @@ class ConfigureRoomPresenter(
                 is JoinRuleItem.PrivateVisibility.AskToJoinRestricted ->
                     availableJoinRules.filterIsInstance<JoinRuleItem.PrivateVisibility.AskToJoinRestricted>().firstOrNull()
                 JoinRuleItem.PrivateVisibility.Private,
+                // :tchap: Enable PrivateNotEncrypted room
+                JoinRuleItem.PrivateVisibility.PrivateNotEncrypted,
+                // :tchap: end
                 is JoinRuleItem.PublicVisibility -> availableJoinRules.find { it == currentJoinRule }
             }
             when {

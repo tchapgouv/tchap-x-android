@@ -89,11 +89,8 @@ import io.element.android.services.analytics.api.AnalyticsService
 import io.element.android.services.analytics.api.watchers.AnalyticsColdStartWatcher
 import io.element.android.services.appnavstate.api.ROOM_OPENED_FROM_NOTIFICATION
 import kotlinx.coroutines.CoroutineScope
-<<<<<<< HEAD
 import kotlinx.coroutines.Job
-=======
 import kotlinx.coroutines.flow.MutableStateFlow
->>>>>>> main-element
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
@@ -349,19 +346,15 @@ class RootFlowNode(
         backstack.safeRoot(NavTarget.NotLoggedInFlow(params))
     }
 
-<<<<<<< HEAD
-    private fun switchToSignedOutFlow(sessionId: SessionId) {
-        // :tchap: account-expiration
-        syncStateJob?.cancel()
-        // :tchap: end
-
-=======
     /**
      * The signed out screen is displayed on top of everything by [NavTarget.SignedOutSessions], for this session and the other ones.
      * Just leave the logged in flow of the session, once the signed out session is removed, the nav state will change.
      */
     private fun onActiveSessionSignedOut() {
->>>>>>> main-element
+        // :tchap: account-expiration
+        syncStateJob?.cancel()
+        // :tchap: end
+
         pendingLoginParams = null
         setRoot(NavTarget.SplashScreen)
     }
@@ -426,6 +419,9 @@ class RootFlowNode(
                 when (navTarget) {
                     is NavTarget.SplashScreen,
                     is NavTarget.LoggedInFlow,
+                    // :tchap: account-expiration
+                    is NavTarget.AccountExpired,
+                    // :tchap: end
                     is NavTarget.NotLoggedInFlow -> backstackFader
                     is NavTarget.AccountSelect,
                     NavTarget.SignedOutSessions,
