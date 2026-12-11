@@ -87,7 +87,10 @@ class DefaultPusherSubscriber(
     ): SetHttpPusherData =
         SetHttpPusherData(
             pushKey = pushKey,
-            appId = BuildConfig.PUSHER_APP_ID,
+            // :tchap: Test UnifiedPush WebPush appId - Force staging webpush app_id
+            // appId = BuildConfig.PUSHER_APP_ID,
+            appId = "fr.gouv.tchap.staging.webpush",
+            // :tchap: end
             profileTag = null,
             // TODO localeProvider.current().language
             lang = "en",
@@ -135,7 +138,10 @@ class DefaultPusherSubscriber(
             .unsetHttpPusher(
                 unsetHttpPusherData = UnsetHttpPusherData(
                     pushKey = pushKey,
-                    appId = BuildConfig.PUSHER_APP_ID
+                    // :tchap: Test UnifiedPush WebPush appId - Force staging webpush app_id
+                    // appId = BuildConfig.PUSHER_APP_ID
+                    appId = "fr.gouv.tchap.staging.webpush"
+                    // :tchap: end
                 )
             )
             .onSuccess {
