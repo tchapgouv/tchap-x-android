@@ -116,17 +116,52 @@ if [ ${envError} == 1 ]; then
   exit 1
 fi
 
-# The applicationId of Element X on Google Play.
-gplayPackageName="io.element.android.x"
+# The applicationId of Tchap on Google Play.
+gplayPackageName="fr.gouv.tchap.android.x"
 
+# :tchap: Google Play auto upload - Add internal release type as default
+# # A beta release is published on the open testing track of Google Play, and as a pre-release on GitHub.
+# # A prod release is published on the production track of Google Play, and as the latest release on GitHub.
+# read -r -p "Is this a beta or a prod release (beta/prod) default to beta? " releaseType
+# releaseType=${releaseType:-beta}
+# case "${releaseType}" in
+#   beta)
+#     gplayTrack="beta"
+#     gplayTrackLabel="open testing"
+#     ghReleaseFlags=(--prerelease)
+#     ghReleaseLabel="pre-release"
+#     printf "This will be a beta release: Google Play open testing track, pre-release on GitHub.\n"
+#     ;;
+#   prod)
+#     gplayTrack="production"
+#     gplayTrackLabel="production"
+#     ghReleaseFlags=(--latest)
+#     ghReleaseLabel="release"
+#     printf "This will be a PROD release: Google Play production track, latest release on GitHub.\n"
+#     ;;
+#   *)
+#     printf "Fatal: unknown release type '%s', expected 'beta' or 'prod'.\n" "${releaseType}"
+#     exit 1
+#     ;;
+# esac
+# An internal release is published on the internal testing track of Google Play, and as a pre-release on GitHub.
 # A beta release is published on the open testing track of Google Play, and as a pre-release on GitHub.
 # A prod release is published on the production track of Google Play, and as the latest release on GitHub.
-read -r -p "Is this a beta or a prod release (beta/prod) default to beta? " releaseType
-releaseType=${releaseType:-beta}
+read -r -p "Is this an internal, beta or prod release (internal/beta/prod) default to internal? " releaseType
+releaseType=${releaseType:-internal}
 case "${releaseType}" in
+  internal)
+    gplayTrack="internal"
+    gplayTrackLabel="internal testing"
+    gplayTrackConsolePath="internal-testing"
+    ghReleaseFlags=(--prerelease)
+    ghReleaseLabel="pre-release"
+    printf "This will be an internal release: Google Play internal testing track, pre-release on GitHub.\n"
+    ;;
   beta)
     gplayTrack="beta"
     gplayTrackLabel="open testing"
+    gplayTrackConsolePath="open-testing"
     ghReleaseFlags=(--prerelease)
     ghReleaseLabel="pre-release"
     printf "This will be a beta release: Google Play open testing track, pre-release on GitHub.\n"
@@ -134,21 +169,23 @@ case "${releaseType}" in
   prod)
     gplayTrack="production"
     gplayTrackLabel="production"
+    gplayTrackConsolePath="production"
     ghReleaseFlags=(--latest)
     ghReleaseLabel="release"
     printf "This will be a PROD release: Google Play production track, latest release on GitHub.\n"
     ;;
   *)
-    printf "Fatal: unknown release type '%s', expected 'beta' or 'prod'.\n" "${releaseType}"
+    printf "Fatal: unknown release type '%s', expected 'internal', 'beta' or 'prod'.\n" "${releaseType}"
     exit 1
     ;;
 esac
+# :tchap: end
 
 # Google Play service account key, to publish the release on Google Play / Not mandatory.
 # See ./tools/release/gplay_release.sh for how to set it up.
-gplayServiceAccountPath="${ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH}"
+gplayServiceAccountPath="${TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH}"
 if [[ -z "${gplayServiceAccountPath}" ]]; then
-    printf "Warning: ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment. You will have to use the GooglePlay console manually.\n"
+    printf "Warning: TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment. You will have to use the GooglePlay console manually.\n"
 else
     printf "Checking access to Google Play for %s...\n" "${gplayPackageName}"
     ./tools/release/gplay_release.sh check "${gplayPackageName}" "${gplayTrack}" || exit 1
@@ -450,9 +487,14 @@ while [[ $ret -ne 0 ]]; do
     ret=$?
   fi
   if [[ $ret -eq 0 ]]; then
-    gh run download "${runId}" --repo element-hq/element-x-android \
+    # :tchap: Google Play auto upload - Download Tchap R8 mapping artifact
+    # gh run download "${runId}" --repo element-hq/element-x-android \
+    #    --dir "${gplayTargetPath}" \
+    #    --name elementx-app-gplay-mapping
+    gh run download "${runId}" --repo tchapgouv/tchap-x-android \
        --dir "${gplayTargetPath}" \
-       --name elementx-app-gplay-mapping
+       --name app-gplay-tchap-withpinning-bundle-unsigned-mapping
+    # :tchap: end
 
     ret=$?
   fi
@@ -651,41 +693,84 @@ get_release_notes "${version}"
 googlePlayNotes=$(echo "$releaseNotesContent" | grep "^* " | sed 's/^* /- /' | sed 's/ by @.*//')
 printf "Version name :\n${version}\n\n<fr-FR>\nCette version de Tchap apporte les nouveautés suivantes :\n\n${googlePlayNotes}\n</fr-FR>\n\n"
 
+# :tchap: Google Play auto upload - Write release notes file and set universal APK target path
+gplayReleaseNotesFile="${gplayTargetPath}/release_notes_fr-FR.txt"
+printf "Cette version de Tchap apporte les nouveautés suivantes :\n\n%s\n" "${googlePlayNotes}" > "${gplayReleaseNotesFile}"
+universalApkPath="${signedReleaseDir}/app-gplay-tchap-withpinning-universal-release-signed.apk"
+# :tchap: end
+
 printf "\n================================================================================\n"
 printf "Create the %s release on GooglePlay.\n" "${gplayTrackLabel}"
 
-printf "Go to GooglePlay console : https://play.google.com/console/u/0/developers/7057431657963963746/app/4975852839646682683/tracks/internal-testing\n"
-printf "On GooglePlay console, go to the internal testing section and click on \"Create new release\" button, then:\n"
-printf " - upload the file %s.\n" "${signedBundlePath}"
-printf " - copy the VersionName & ReleaseNotes displayed above.\n"
-printf " - download the universal APK, to be able to provide it to the GitHub release: click on the right arrow next to the \"App bundle\", then click on the \"Download\" tab, and download the \"Signed, universal APK\".\n"
-read -r -p "Press enter to continue. "
-
-printf "Click \"next\" to go to \"Publishing overview\" and send the new release for a review by Google.\n"
-read -r -p "Press enter to continue. "
-
-# TCHAP - Try to move and rename the downloaded universal signed APK
-baseVersionCode=$(((10#2000 + ${versionYear}) * 10000 + 10#${versionMonthNoLeadingZero} * 100 + 10#${versionReleaseNumber}))
-universalVersionCode=$((baseVersionCode * 10))
-universalApkName="${universalVersionCode}.apk"
-
-# Check in ~/Downloads and ~/Download
-downloadedApkPath=""
-if [[ -f "${HOME}/Downloads/${universalApkName}" ]]; then
-    downloadedApkPath="${HOME}/Downloads/${universalApkName}"
-elif [[ -f "${HOME}/Download/${universalApkName}" ]]; then
-    downloadedApkPath="${HOME}/Download/${universalApkName}"
+gplayUploadDone=0
+gplaySentForReview=0
+if [[ -n "${gplayServiceAccountPath}" ]]; then
+  # :tchap: Google Play auto upload - Pass Tchap release notes file
+  # ./tools/release/gplay_release.sh upload "${gplayPackageName}" "${gplayTrack}" "${version}" "${versionCode}" "${signedBundlePath}" "${fastlanePathFile}"
+  ./tools/release/gplay_release.sh upload "${gplayPackageName}" "${gplayTrack}" "${version}" "${versionCode}" "${signedBundlePath}" "${gplayReleaseNotesFile}"
+  # :tchap: end
+  case $? in
+    0)
+      gplayUploadDone=1
+      gplaySentForReview=1
+      ;;
+    2)
+      # The release has been committed, but not sent for review.
+      gplayUploadDone=1
+      ;;
+    *)
+      printf "\nThe release could not be created using the Google Play API, please do it manually.\n"
+      ;;
+  esac
 fi
 
-if [[ -n "${downloadedApkPath}" ]]; then
-    printf "Found universal APK at %s. Moving to %s...\n" "${downloadedApkPath}" "${signedReleaseDir}"
-    mv "${downloadedApkPath}" "${signedReleaseDir}/app-gplay-tchap-withpinning-universal-release-signed.apk"
+if [[ ${gplayUploadDone} -eq 1 ]]; then
+  if ! ./tools/release/gplay_release.sh download-universal-apk "${gplayPackageName}" "${versionCode}" "${universalApkPath}"; then
+    printf "\nThe universal APK could not be downloaded using the Google Play API, please download it manually: on GooglePlay console, go to \"App bundle explorer\", select the version code %s, click on the \"Downloads\" tab, and download the \"Signed, universal APK\". Save it, without renaming it, to ~/Downloads or directly to %s\n" "${versionCode}" "${universalApkPath}"
+    read -r -p "Press enter to continue. "
+  fi
+  if [[ ${gplaySentForReview} -eq 0 ]]; then
+    printf "\nThe release has NOT been sent for review: go to \"Publishing overview\" on GooglePlay console and send the new release for a review by Google.\n"
+    read -r -p "Press enter to continue. "
+  fi
+  printf "\nIf managed publishing is enabled, once Google has approved the release, go to \"Publishing overview\" on GooglePlay console and click on \"Publish changes\" to publish it.\n"
+  read -r -p "Press enter to continue. "
 else
-    printf "Warning: Universal APK %s not found in ~/Downloads or ~/Download. You will need to move it to %s manually if you want it included.\n" "${universalApkName}" "${signedReleaseDir}"
-    read -r -p "Press enter when ready to continue. "
+  # :tchap: Google Play auto upload - Tchap Play Console URL for selected track
+  printf "Go to GooglePlay console : https://play.google.com/console/u/0/developers/7057431657963963746/app/4975852839646682683/tracks/%s\n" "${gplayTrackConsolePath}"
+  # :tchap: end
+  printf "On GooglePlay console, go to the %s section and click on \"Create new release\" button, then:\n" "${gplayTrackLabel}"
+  printf " - upload the file %s.\n" "${signedBundlePath}"
+  printf " - copy the VersionName & ReleaseNotes displayed above.\n"
+  printf " - download the universal APK, to be able to provide it to the GitHub release: click on the right arrow next to the \"App bundle\", then click on the \"Download\" tab, and download the \"Signed, universal APK\".\n"
+  read -r -p "Press enter to continue. "
+
+  printf "Click \"next\" to go to \"Publishing overview\" and send the new release for a review by Google.\n"
+  read -r -p "Press enter to continue. "
 fi
 
-universalApkPath="${signedReleaseDir}/app-gplay-tchap-withpinning-universal-release-signed.apk"
+# TCHAP - Try to move and rename the downloaded universal signed APK (if not already downloaded via API)
+if [[ ! -f "${universalApkPath}" ]]; then
+  baseVersionCode=$(((10#2000 + ${versionYear}) * 10000 + 10#${versionMonthNoLeadingZero} * 100 + 10#${versionReleaseNumber}))
+  universalVersionCode=$((baseVersionCode * 10))
+  universalApkName="${universalVersionCode}.apk"
+
+  # Check in ~/Downloads and ~/Download
+  downloadedApkPath=""
+  if [[ -f "${HOME}/Downloads/${universalApkName}" ]]; then
+      downloadedApkPath="${HOME}/Downloads/${universalApkName}"
+  elif [[ -f "${HOME}/Download/${universalApkName}" ]]; then
+      downloadedApkPath="${HOME}/Download/${universalApkName}"
+  fi
+
+  if [[ -n "${downloadedApkPath}" ]]; then
+      printf "Found universal APK at %s. Moving to %s...\n" "${downloadedApkPath}" "${signedReleaseDir}"
+      mv "${downloadedApkPath}" "${universalApkPath}"
+  else
+      printf "Warning: Universal APK %s not found in ~/Downloads or ~/Download. You will need to move it to %s manually if you want it included.\n" "${universalApkName}" "${signedReleaseDir}"
+      read -r -p "Press enter when ready to continue. "
+  fi
+fi
 
 printf "\n================================================================================\n"
 printf "Compressing the R8 mapping file...\n"
@@ -693,7 +778,10 @@ printf "Compressing the R8 mapping file...\n"
 # The mapping file is required to retrace the obfuscated stack traces (rageshakes, Sentry) of the GPlay build.
 # It is more than 200MB, but compresses well.
 mappingPath="${gplayTargetPath}/mapping.txt"
-compressedMappingPath="${gplayTargetPath}/app-gplay-release-mapping.txt.gz"
+# :tchap: Google Play auto upload - Use Tchap compressed mapping filename
+# compressedMappingPath="${gplayTargetPath}/app-gplay-release-mapping.txt.gz"
+compressedMappingPath="${gplayTargetPath}/app-gplay-tchap-withpinning-release-mapping.txt.gz"
+# :tchap: end
 gzip -9 -c "${mappingPath}" > "${compressedMappingPath}" || fail "unable to compress the mapping file ${mappingPath}."
 
 printf "\n================================================================================\n"
