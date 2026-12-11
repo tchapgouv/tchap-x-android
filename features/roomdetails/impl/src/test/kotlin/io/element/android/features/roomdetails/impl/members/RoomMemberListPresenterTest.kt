@@ -11,12 +11,15 @@ package io.element.android.features.roomdetails.impl.members
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import com.google.common.truth.Truth.assertThat
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationState
+import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomMembersState
 import io.element.android.libraries.matrix.api.room.RoomMembershipState
+import io.element.android.libraries.matrix.api.room.StateEventType
+import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
 import io.element.android.libraries.matrix.test.core.aBuildMeta
 import io.element.android.libraries.matrix.test.encryption.FakeEncryptionService
 import io.element.android.libraries.matrix.test.room.FakeBaseRoom
@@ -225,22 +228,112 @@ class RoomMemberListPresenterTest {
             assertThat(joined.drop(1).all { !it.isInCall }).isTrue()
         }
     }
+
+    @Test
+    fun `third-party invites are loaded and searchable by email`() = runTest {
+        val emailInvite = aThirdPartyInvite(token = "tok_1", displayName = "externe@example.org")
+        val room = createFakeJoinedRoom().apply {
+            givenRoomMembersState(RoomMembersState.Ready(aRoomMemberList()))
+            givenThirdPartyInvites(listOf(emailInvite))
+        }
+        val presenter = createPresenter(joinedRoom = room)
+
+        presenter.test {
+            skipItems(1)
+            val loadedState = awaitItem()
+            val loadedMembers = loadedState.filteredRoomMembers.dataOrNull()!!
+            assertThat(loadedMembers.thirdPartyInvites).containsExactly(emailInvite)
+
+            loadedState.searchQuery.setTextAndPlaceCursorAtEnd("externe@")
+            awaitItem()
+            val searchResult = awaitItem().filteredRoomMembers.dataOrNull()!!
+            assertThat(searchResult.thirdPartyInvites).containsExactly(emailInvite)
+            assertThat(searchResult.invited).isEmpty()
+            assertThat(searchResult.joined).isEmpty()
+            assertThat(searchResult.isEmpty(SelectedSection.MEMBERS)).isFalse()
+        }
+    }
+
+    @Test
+    fun `admin can open bottom sheet and revoke third-party invite`() = runTest {
+        val emailInvite = aThirdPartyInvite(token = "tok_revoke", displayName = "externe@example.org")
+        var revokedToken: String? = null
+        val room = createFakeJoinedRoom(
+            canRevokeThirdPartyInvite = true,
+            revokeThirdPartyInviteResult = { token ->
+                revokedToken = token
+                Result.success(Unit)
+            },
+        ).apply {
+            givenRoomMembersState(RoomMembersState.Ready(aRoomMemberList()))
+            givenThirdPartyInvites(listOf(emailInvite))
+        }
+        val presenter = createPresenter(joinedRoom = room)
+
+        presenter.test {
+            skipItems(1)
+            val loadedState = awaitItem()
+            assertThat(loadedState.canRevokeThirdPartyInvite).isTrue()
+
+            loadedState.eventSink(RoomMemberListEvent.ThirdPartyInviteSelected(emailInvite))
+            val sheetOpenState = awaitItem()
+            assertThat(sheetOpenState.selectedThirdPartyInvite).isEqualTo(emailInvite)
+            assertThat(sheetOpenState.showThirdPartyInviteActionsSheet).isTrue()
+
+            sheetOpenState.eventSink(RoomMemberListEvent.RequestRevokeThirdPartyInvite)
+            val confirmState = awaitItem()
+            assertThat(confirmState.showThirdPartyInviteActionsSheet).isFalse()
+            assertThat(confirmState.revokeThirdPartyInviteAction).isInstanceOf(AsyncAction.Confirming::class.java)
+
+            confirmState.eventSink(RoomMemberListEvent.ConfirmRevokeThirdPartyInvite)
+            skipItems(1) // Loading
+            val successState = awaitItem()
+            assertThat(revokedToken).isEqualTo("tok_revoke")
+            assertThat(successState.revokeThirdPartyInviteAction).isInstanceOf(AsyncAction.Success::class.java)
+            assertThat(successState.selectedThirdPartyInvite).isNull()
+        }
+    }
+
+    @Test
+    fun `regular member without permission cannot open revoke sheet for third-party invite`() = runTest {
+        val emailInvite = aThirdPartyInvite(token = "tok_no_perm", displayName = "externe@example.org")
+        val room = createFakeJoinedRoom(canRevokeThirdPartyInvite = false).apply {
+            givenRoomMembersState(RoomMembersState.Ready(aRoomMemberList()))
+            givenThirdPartyInvites(listOf(emailInvite))
+        }
+        val presenter = createPresenter(joinedRoom = room)
+
+        presenter.test {
+            skipItems(1)
+            val loadedState = awaitItem()
+            assertThat(loadedState.canRevokeThirdPartyInvite).isFalse()
+
+            loadedState.eventSink(RoomMemberListEvent.ThirdPartyInviteSelected(emailInvite))
+            expectNoEvents()
+        }
+    }
 }
 
 private fun createFakeJoinedRoom(
     updateMembersResult: () -> Unit = { },
     canInvite: Boolean = true,
+    canRevokeThirdPartyInvite: Boolean = false,
+    revokeThirdPartyInviteResult: (String) -> Result<Unit> = { Result.success(Unit) },
 ): FakeJoinedRoom {
     return FakeJoinedRoom(
         baseRoom = FakeBaseRoom(
             updateMembersResult = updateMembersResult,
             roomPermissions = FakeRoomPermissions(
                 canInvite = canInvite,
+                canSendState = { stateEvent ->
+                    canRevokeThirdPartyInvite && stateEvent == StateEventType.RoomThirdPartyInvite
+                },
             ),
         ).apply {
             // Needed to avoid discarding the loaded members as a partial and invalid result
             givenRoomInfo(aRoomInfo(joinedMembersCount = 2))
-        }
+        },
+        revokeThirdPartyInviteResult = revokeThirdPartyInviteResult,
     )
 }
 

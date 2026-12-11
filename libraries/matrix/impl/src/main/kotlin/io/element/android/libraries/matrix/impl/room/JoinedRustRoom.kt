@@ -29,6 +29,7 @@ import io.element.android.libraries.matrix.api.room.IntentionalMention
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomNotificationSettingsState
 import io.element.android.libraries.matrix.api.room.SendQueueUpdate
+import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
 import io.element.android.libraries.matrix.api.room.history.RoomHistoryVisibility
 import io.element.android.libraries.matrix.api.room.join.JoinRule
 import io.element.android.libraries.matrix.api.room.knock.KnockRequest
@@ -79,6 +80,7 @@ import org.matrix.rustcomponents.sdk.LiveLocationException
 import org.matrix.rustcomponents.sdk.RoomMessageEventMessageType
 import org.matrix.rustcomponents.sdk.RoomSendQueueUpdate
 import org.matrix.rustcomponents.sdk.SendQueueListener
+import org.matrix.rustcomponents.sdk.ThirdPartyInvitesListener
 import org.matrix.rustcomponents.sdk.TimelineConfiguration
 import org.matrix.rustcomponents.sdk.TimelineFilter
 import org.matrix.rustcomponents.sdk.TimelineFocus
@@ -96,6 +98,7 @@ import uniffi.matrix_sdk_ui.TimelineReadReceiptTracking
 import kotlin.coroutines.cancellation.CancellationException
 import org.matrix.rustcomponents.sdk.IdentityStatusChange as RustIdentityStateChange
 import org.matrix.rustcomponents.sdk.KnockRequest as InnerKnockRequest
+import org.matrix.rustcomponents.sdk.ThirdPartyInvite as InnerThirdPartyInvite
 import org.matrix.rustcomponents.sdk.Timeline as InnerTimeline
 
 class JoinedRustRoom(
@@ -147,6 +150,14 @@ class JoinedRustRoom(
             override fun call(joinRequests: List<InnerKnockRequest>) {
                 val knockRequests = joinRequests.map { RustKnockRequest(it, roomDispatcher) }
                 channel.trySend(knockRequests)
+            }
+        })
+    }
+
+    override val thirdPartyInvitesFlow: Flow<List<ThirdPartyInvite>> = mxCallbackFlow {
+        innerRoom.subscribeToThirdPartyInvites(object : ThirdPartyInvitesListener {
+            override fun call(invites: List<InnerThirdPartyInvite>) {
+                channel.trySend(invites.map { it.map() })
             }
         })
     }
@@ -333,6 +344,24 @@ class JoinedRustRoom(
             innerRoom.inviteUsersByEmail(emails)
         }
     }
+
+    override suspend fun getThirdPartyInvites(): Result<List<ThirdPartyInvite>> = withContext(roomDispatcher) {
+        runCatchingExceptions {
+            innerRoom.thirdPartyInvites().map { it.map() }
+        }
+    }
+
+    override suspend fun revokeThirdPartyInvite(token: String): Result<Unit> = withContext(roomDispatcher) {
+        runCatchingExceptions {
+            innerRoom.revokeThirdPartyInvite(token)
+        }
+    }
+
+    private fun InnerThirdPartyInvite.map(): ThirdPartyInvite = ThirdPartyInvite(
+        token = token,
+        displayName = displayName,
+        sender = UserId(sender),
+    )
 
     override suspend fun updateAvatar(mimeType: String, data: ByteArray): Result<Unit> = withContext(roomDispatcher) {
         runCatchingExceptions {

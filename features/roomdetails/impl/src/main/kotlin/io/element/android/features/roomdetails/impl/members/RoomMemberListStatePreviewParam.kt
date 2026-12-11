@@ -28,6 +28,7 @@ import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.encryption.identity.IdentityState
 import io.element.android.libraries.matrix.api.room.RoomMember
 import io.element.android.libraries.matrix.api.room.RoomMembershipState
+import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
 import io.element.android.libraries.matrix.api.user.DisplayedStatus
 import kotlinx.collections.immutable.persistentListOf
 
@@ -66,8 +67,39 @@ internal class RoomMemberListStatePreviewParam : PreviewParameterProvider<RoomMe
                 searchQuery = "something-with-no-results",
                 selectedSection = SelectedSection.MEMBERS,
             ),
+            aRoomMemberListState(
+                roomMembers = aLoadedRoomMembersWithThirdPartyInvites(),
+                canRevokeThirdPartyInvite = true,
+                selectedSection = SelectedSection.MEMBERS,
+            ),
         )
 }
+
+private fun aLoadedRoomMembersWithThirdPartyInvites() = AsyncData.Success(
+    RoomMembers(
+        invited = persistentListOf(
+            anInvitedVictor().withIdentity(),
+        ),
+        thirdPartyInvites = persistentListOf(
+            aThirdPartyInvite(),
+        ),
+        joined = persistentListOf(
+            anAlice().withIdentity(identityState = IdentityState.Verified),
+            aBob().withIdentity(identityState = IdentityState.PinViolation),
+        ),
+        banned = persistentListOf(),
+    )
+)
+
+internal fun aThirdPartyInvite(
+    token: String = "token_1",
+    displayName: String = "externe@example.org",
+    sender: UserId = UserId("@alice:server.org"),
+) = ThirdPartyInvite(
+    token = token,
+    displayName = displayName,
+    sender = sender,
+)
 
 private fun aLoadedRoomMembers() = AsyncData.Success(
     RoomMembers(
@@ -95,6 +127,7 @@ internal fun aRoomMemberListState(
     selectedSection: SelectedSection = SelectedSection.MEMBERS,
     searchQuery: String = "",
     canInvite: Boolean = false,
+    canRevokeThirdPartyInvite: Boolean = false,
     eventSink: (RoomMemberListEvent) -> Unit = {},
 ) = RoomMemberListState(
     roomMembers = roomMembers,
@@ -103,6 +136,7 @@ internal fun aRoomMemberListState(
     canInvite = canInvite,
     moderationState = moderationState,
     selectedSection = selectedSection,
+    canRevokeThirdPartyInvite = canRevokeThirdPartyInvite,
     eventSink = eventSink
 )
 

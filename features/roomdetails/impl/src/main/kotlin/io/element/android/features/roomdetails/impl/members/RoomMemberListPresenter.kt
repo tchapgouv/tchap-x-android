@@ -11,19 +11,23 @@ package io.element.android.features.roomdetails.impl.members
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import dev.zacsweers.metro.Inject
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationEvent.ShowActionsForUser
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationState
+import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.architecture.map
+import io.element.android.libraries.architecture.runUpdatingState
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.encryption.EncryptionService
@@ -32,6 +36,8 @@ import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomMember
 import io.element.android.libraries.matrix.api.room.RoomMembersState
 import io.element.android.libraries.matrix.api.room.RoomMembershipState
+import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
+import io.element.android.libraries.matrix.api.room.powerlevels.canRevokeThirdPartyInvite
 import io.element.android.libraries.matrix.api.room.powerlevels.permissionsAsState
 import io.element.android.libraries.matrix.api.room.roomMembers
 import io.element.android.libraries.matrix.api.room.toMatrixUser
@@ -42,8 +48,10 @@ import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Inject
@@ -57,10 +65,13 @@ class RoomMemberListPresenter(
 
     @Composable
     override fun present(): RoomMemberListState {
+        val coroutineScope = rememberCoroutineScope()
         val searchQuery = rememberTextFieldState()
         val membersState by room.membersStateFlow.collectAsState()
+        val thirdPartyInvites by room.thirdPartyInvitesFlow.collectAsState(initial = emptyList())
         val roomInfo by room.roomInfoFlow.collectAsState()
         val canInvite by room.permissionsAsState(false) { perms -> perms.canOwnUserInvite() }
+        val canRevokeThirdPartyInvite by room.permissionsAsState(false) { perms -> perms.canRevokeThirdPartyInvite() }
         val roomModerationState = roomMembersModerationPresenter.present()
 
         val roomMemberIdentityStates by produceState(persistentMapOf()) {
@@ -74,6 +85,9 @@ class RoomMemberListPresenter(
         var selectedSection by remember { mutableStateOf(SelectedSection.MEMBERS) }
         var roomMembers: AsyncData<RoomMembers> by remember { mutableStateOf(AsyncData.Loading()) }
         var filteredRoomMembers: AsyncData<RoomMembers> by remember { mutableStateOf(AsyncData.Loading()) }
+        var selectedThirdPartyInvite by remember { mutableStateOf<ThirdPartyInvite?>(null) }
+        var showThirdPartyInviteActionsSheet by remember { mutableStateOf(false) }
+        val revokeThirdPartyInviteAction = remember { mutableStateOf<AsyncAction<Unit>>(AsyncAction.Uninitialized) }
         val activeCallParticipants = roomInfo.activeRoomCallParticipants
 
         val comparator = remember(activeCallParticipants) {
@@ -85,7 +99,7 @@ class RoomMemberListPresenter(
             room.updateMembers()
         }
 
-        LaunchedEffect(membersState, roomMemberIdentityStates, activeCallParticipants) {
+        LaunchedEffect(membersState, thirdPartyInvites, roomMemberIdentityStates, activeCallParticipants) {
             if (membersState is RoomMembersState.Unknown) {
                 return@LaunchedEffect
             }
@@ -106,6 +120,7 @@ class RoomMemberListPresenter(
                     invited = members.getOrDefault(RoomMembershipState.INVITE, emptyList())
                         .map { it.withIdentityState(roomMemberIdentityStates, activeCallParticipants) }
                         .toImmutableList(),
+                    thirdPartyInvites = thirdPartyInvites.toImmutableList(),
                     joined = members.getOrDefault(RoomMembershipState.JOIN, emptyList())
                         .sortedWith(comparator)
                         // .sortedWith(powerLevelRoomMemberComparator)
@@ -137,6 +152,31 @@ class RoomMemberListPresenter(
                 is RoomMemberListEvent.RoomMemberSelected ->
                     roomModerationState.eventSink(ShowActionsForUser(event.roomMember.toMatrixUser()))
                 is RoomMemberListEvent.ChangeSelectedSection -> selectedSection = event.section
+                is RoomMemberListEvent.ThirdPartyInviteSelected -> {
+                    if (canRevokeThirdPartyInvite) {
+                        selectedThirdPartyInvite = event.invite
+                        showThirdPartyInviteActionsSheet = true
+                        revokeThirdPartyInviteAction.value = AsyncAction.Uninitialized
+                    }
+                }
+                RoomMemberListEvent.RequestRevokeThirdPartyInvite -> {
+                    showThirdPartyInviteActionsSheet = false
+                    revokeThirdPartyInviteAction.value = AsyncAction.ConfirmingNoParams
+                }
+                RoomMemberListEvent.ConfirmRevokeThirdPartyInvite -> {
+                    selectedThirdPartyInvite?.let { invite ->
+                        coroutineScope.revokeThirdPartyInvite(
+                            invite = invite,
+                            action = revokeThirdPartyInviteAction,
+                            onSuccess = { selectedThirdPartyInvite = null },
+                        )
+                    }
+                }
+                RoomMemberListEvent.DismissThirdPartyInviteActions -> {
+                    showThirdPartyInviteActionsSheet = false
+                    selectedThirdPartyInvite = null
+                    revokeThirdPartyInviteAction.value = AsyncAction.Uninitialized
+                }
             }
         }
 
@@ -147,6 +187,10 @@ class RoomMemberListPresenter(
             canInvite = canInvite,
             moderationState = roomModerationState,
             selectedSection = selectedSection,
+            canRevokeThirdPartyInvite = canRevokeThirdPartyInvite,
+            selectedThirdPartyInvite = selectedThirdPartyInvite,
+            showThirdPartyInviteActionsSheet = showThirdPartyInviteActionsSheet,
+            revokeThirdPartyInviteAction = revokeThirdPartyInviteAction.value,
             eventSink = ::handleEvent,
         )
         if (!state.showBannedSection && selectedSection == SelectedSection.BANNED) {
@@ -155,6 +199,18 @@ class RoomMemberListPresenter(
             }
         }
         return state
+    }
+
+    private fun CoroutineScope.revokeThirdPartyInvite(
+        invite: ThirdPartyInvite,
+        action: MutableState<AsyncAction<Unit>>,
+        onSuccess: () -> Unit,
+    ) = launch(coroutineDispatchers.io) {
+        action.runUpdatingState {
+            room.revokeThirdPartyInvite(invite.token).onSuccess {
+                onSuccess()
+            }
+        }
     }
 
     private suspend fun RoomMember.withIdentityState(
