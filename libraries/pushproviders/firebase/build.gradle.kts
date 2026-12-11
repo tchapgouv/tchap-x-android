@@ -13,8 +13,6 @@ import com.android.build.api.variant.ResValue
 import config.BuildTimeConfig
 import extension.setupDependencyInjection
 import extension.testCommonDependencies
-import org.gradle.kotlin.dsl.withType
-import org.sonarqube.gradle.SonarResolverTask
 
 plugins {
     id("io.element.android-library")
@@ -47,6 +45,7 @@ android {
     // :tchap: end
 }
 
+<<<<<<< HEAD
 // :tchap: Push config for Gateway URL & Variants
 androidComponents {
     onVariants { variant ->
@@ -100,6 +99,8 @@ tasks.withType<SonarResolverTask>().configureEach {
     dependsOn("generateDebugResValues")
 }
 
+=======
+>>>>>>> main-element
 setupDependencyInjection()
 
 dependencies {

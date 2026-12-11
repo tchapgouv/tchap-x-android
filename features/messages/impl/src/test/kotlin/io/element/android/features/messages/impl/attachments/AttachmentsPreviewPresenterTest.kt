@@ -980,14 +980,18 @@ class AttachmentsPreviewPresenterTest : RobolectricTest() {
         return AttachmentsPreviewPresenter(
             attachments = attachments.toImmutableList(),
             onDoneListener = onDoneListener,
+<<<<<<< HEAD
             // :tchap: Warning on file upload when room is not encrypted
             room = room,
             // :tchap: end
             mediaSenderFactory = MediaSenderFactory { timelineMode ->
+=======
+            mediaSenderFactory = MediaSenderFactory { mode ->
+>>>>>>> main-element
                 DefaultMediaSender(
                     preProcessor = mediaPreProcessor,
                     room = room,
-                    timelineMode = timelineMode,
+                    timelineMode = mode,
                     mediaOptimizationConfigProvider = {
                         MediaOptimizationConfig(compressImages = true, videoCompressionPreset = VideoCompressionPreset.STANDARD)
                     }

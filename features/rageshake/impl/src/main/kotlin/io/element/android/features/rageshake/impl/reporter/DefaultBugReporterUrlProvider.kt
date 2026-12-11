@@ -37,6 +37,7 @@ class DefaultBugReporterUrlProvider(
     override fun provide(): Flow<HttpUrl?> {
         if (bugReportAppNameProvider.provide().isEmpty()) return flowOf(null)
         return sessionStore.sessionIdFlow().flatMapLatest { sessionId ->
+<<<<<<< HEAD
             val sessionIdAsUserId = sessionId?.let(::SessionId)
             enterpriseService.bugReportUrlFlow(sessionIdAsUserId)
                 .map { bugReportUrl ->
@@ -64,6 +65,24 @@ class DefaultBugReporterUrlProvider(
                     }
                 }
                 .map { it?.toHttpUrl() }
+=======
+            enterpriseService.bugReportHttpUrlFlow(sessionId?.let(::SessionId))
+>>>>>>> main-element
         }
     }
+}
+
+/**
+ * Resolve the URL where bug reports of the given session should be sent, or null if bug reports are disabled for this session.
+ */
+internal fun EnterpriseService.bugReportHttpUrlFlow(sessionId: SessionId?): Flow<HttpUrl?> {
+    return bugReportUrlFlow(sessionId)
+        .map { bugReportUrl ->
+            when (bugReportUrl) {
+                is BugReportUrl.Custom -> bugReportUrl.url
+                BugReportUrl.Disabled -> null
+                BugReportUrl.UseDefault -> RageshakeConfig.BUG_REPORT_URL.takeIf { it.isNotEmpty() }
+            }
+        }
+        .map { it?.toHttpUrl() }
 }

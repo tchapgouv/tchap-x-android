@@ -21,11 +21,23 @@ def readArguments():
     return sys.argv[1:]
 
 
+def runGradle(args):
+    # Only the screenshots of the uitests module depend on the translations.
+    command = "./gradlew :tests:uitests:recordPaparazziDebug " + args
+    if os.system(command) != 0:
+        print("Error: '%s' failed, aborting." % command)
+        sys.exit(1)
+
+
 def generateAllScreenshots(languages):
     # If languages is empty, generate all screenshots
     if len(languages) == 0:
         print("Generating all screenshots...")
+<<<<<<< HEAD
         os.system("./gradlew recordPaparazziTchapWithpinningDebug -PallLanguages")
+=======
+        runGradle("-PallLanguages")
+>>>>>>> main-element
     else:
         tFile = "tests/uitests/src/test/kotlin/translations/TranslationsScreenshotTest.kt"
         print("Generating screenshots for languages: %s" % languages)
@@ -38,9 +50,17 @@ def generateAllScreenshots(languages):
             data = data.replace("@TestParameter(value = [\"de\"])", "@TestParameter(value = [\"%s\"])" % lang)
             with open(tFile, "w") as file:
                 file.write(data)
+<<<<<<< HEAD
             os.system("./gradlew recordPaparazziTchapWithpinningDebug -PallLanguagesNoEnglish")
             # Git reset the change on file TranslationsScreenshotTest.kt
             os.system("git checkout HEAD -- %s" % tFile)
+=======
+            try:
+                runGradle("-PallLanguagesNoEnglish")
+            finally:
+                # Git reset the change on file TranslationsScreenshotTest.kt
+                os.system("git checkout HEAD -- %s" % tFile)
+>>>>>>> main-element
 
 
 def detectLanguages():

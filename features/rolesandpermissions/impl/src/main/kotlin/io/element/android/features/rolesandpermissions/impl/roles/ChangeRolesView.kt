@@ -376,6 +376,7 @@ private fun MemberRow(
                 }
             }
             // Id
+<<<<<<< HEAD
             // TCHAP show the Matrix Id depending of feature flag showMatrixId
             if (LocalShowMatrixId.current) {
                 userId?.let {
@@ -387,6 +388,16 @@ private fun MemberRow(
                         style = ElementTheme.typography.fontBodySmRegular,
                     )
                 }
+=======
+            if (userId != null) {
+                Text(
+                    text = userId,
+                    color = ElementTheme.colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = ElementTheme.typography.fontBodySmRegular,
+                )
+>>>>>>> main-element
             }
         }
         trailingContent?.invoke()
