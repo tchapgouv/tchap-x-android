@@ -90,14 +90,14 @@ if [ ${envError} == 1 ]; then
   exit 1
 fi
 
-# The applicationId of Element X on Google Play.
-gplayPackageName="io.element.android.x"
+# The applicationId of Tchap on Google Play.
+gplayPackageName="fr.gouv.tchap.android.x"
 
 # Google Play service account key, to publish the release on Google Play / Not mandatory.
 # See ./tools/release/gplay_release.sh for how to set it up.
-gplayServiceAccountPath="${ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH}"
+gplayServiceAccountPath="${TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH}"
 if [[ -z "${gplayServiceAccountPath}" ]]; then
-    printf "Warning: ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment. You will have to use the GooglePlay console manually.\n"
+    printf "Warning: TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment. You will have to use the GooglePlay console manually.\n"
 else
     printf "Checking access to Google Play for %s...\n" "${gplayPackageName}"
     ./tools/release/gplay_release.sh check "${gplayPackageName}" || exit 1
@@ -593,14 +593,19 @@ get_release_notes "${version}"
 googlePlayNotes=$(echo "$releaseNotesContent" | grep "^* " | sed 's/^* /- /' | sed 's/ by @.*//')
 printf "Version name :\n${version}\n\n<fr-FR>\nCette version de Tchap apporte les nouveautés suivantes :\n\n${googlePlayNotes}\n</fr-FR>\n\n"
 
-printf "\n================================================================================\n"
-printf "Create the open testing release on GooglePlay.\n"
+# :tchap: Google Play auto upload - Write release notes file and set universal APK target path
+gplayReleaseNotesFile="${gplayTargetPath}/release_notes_fr-FR.txt"
+printf "Cette version de Tchap apporte les nouveautés suivantes :\n\n%s\n" "${googlePlayNotes}" > "${gplayReleaseNotesFile}"
+universalApkPath="${signedReleaseDir}/app-gplay-tchap-withpinning-universal-release-signed.apk"
+# :tchap: end
 
-<<<<<<< HEAD
+printf "\n================================================================================\n"
+printf "Create the internal testing release on GooglePlay.\n"
+
 gplayUploadDone=0
 gplaySentForReview=0
 if [[ -n "${gplayServiceAccountPath}" ]]; then
-  ./tools/release/gplay_release.sh upload "${gplayPackageName}" "${version}" "${versionCode}" "${signedBundlePath}" "${fastlanePathFile}"
+  ./tools/release/gplay_release.sh upload "${gplayPackageName}" "${version}" "${versionCode}" "${signedBundlePath}" "${gplayReleaseNotesFile}"
   case $? in
     0)
       gplayUploadDone=1
@@ -618,7 +623,7 @@ fi
 
 if [[ ${gplayUploadDone} -eq 1 ]]; then
   if ! ./tools/release/gplay_release.sh download-universal-apk "${gplayPackageName}" "${versionCode}" "${universalApkPath}"; then
-    printf "\nThe universal APK could not be downloaded using the Google Play API, please download it manually: on GooglePlay console, go to \"App bundle explorer\", select the version code %s, click on the \"Downloads\" tab, and download the \"Signed, universal APK\". Save it, without renaming it, to the folder %s. The expected final path is %s\n" "${versionCode}" "${gplayTargetPath}" "${universalApkPath}"
+    printf "\nThe universal APK could not be downloaded using the Google Play API, please download it manually: on GooglePlay console, go to \"App bundle explorer\", select the version code %s, click on the \"Downloads\" tab, and download the \"Signed, universal APK\". Save it, without renaming it, to ~/Downloads or directly to %s\n" "${versionCode}" "${universalApkPath}"
     read -r -p "Press enter to continue. "
   fi
   if [[ ${gplaySentForReview} -eq 0 ]]; then
@@ -628,50 +633,39 @@ if [[ ${gplayUploadDone} -eq 1 ]]; then
   printf "\nIf managed publishing is enabled, once Google has approved the release, go to \"Publishing overview\" on GooglePlay console and click on \"Publish changes\" to publish it.\n"
   read -r -p "Press enter to continue. "
 else
-  printf "On GooglePlay console, go the the open testing section and click on \"Create new release\" button, then:\n"
+  printf "Go to GooglePlay console : https://play.google.com/console/u/0/developers/7057431657963963746/app/4975852839646682683/tracks/internal-testing\n"
+  printf "On GooglePlay console, go to the internal testing section and click on \"Create new release\" button, then:\n"
   printf " - upload the file %s.\n" "${signedBundlePath}"
-  printf " - copy the release note from the fastlane file %s.\n" "${fastlanePathFile}"
-  printf " - download the universal APK, to be able to provide it to the GitHub release: click on the right arrow next to the \"App bundle\", then click on the \"Download\" tab, and download the \"Signed, universal APK\". Save it, without renaming it, to the folder %s. The expected final path is %s\n" "${gplayTargetPath}" "${universalApkPath}"
-  printf " - submit the release.\n"
+  printf " - copy the VersionName & ReleaseNotes displayed above.\n"
+  printf " - download the universal APK, to be able to provide it to the GitHub release: click on the right arrow next to the \"App bundle\", then click on the \"Download\" tab, and download the \"Signed, universal APK\".\n"
   read -r -p "Press enter to continue. "
 
-  printf "You can then go to \"Publishing overview\" and send the new release for a review by Google.\n"
+  printf "Click \"next\" to go to \"Publishing overview\" and send the new release for a review by Google.\n"
   read -r -p "Press enter to continue. "
 fi
-=======
-printf "Go to GooglePlay console : https://play.google.com/console/u/0/developers/7057431657963963746/app/4975852839646682683/tracks/internal-testing\n"
-printf "On GooglePlay console, go to the internal testing section and click on \"Create new release\" button, then:\n"
-printf " - upload the file %s.\n" "${signedBundlePath}"
-printf " - copy the VersionName & ReleaseNotes displayed above.\n"
-printf " - download the universal APK, to be able to provide it to the GitHub release: click on the right arrow next to the \"App bundle\", then click on the \"Download\" tab, and download the \"Signed, universal APK\".\n"
-read -r -p "Press enter to continue. "
 
-printf "Click \"next\" to go to \"Publishing overview\" and send the new release for a review by Google.\n"
-read -r -p "Press enter to continue. "
->>>>>>> ed675d1dcc (Creation du script de release V2 pour Tchap)
+# TCHAP - Try to move and rename the downloaded universal signed APK (if not already downloaded via API)
+if [[ ! -f "${universalApkPath}" ]]; then
+  baseVersionCode=$(((10#2000 + ${versionYear}) * 10000 + 10#${versionMonthNoLeadingZero} * 100 + 10#${versionReleaseNumber}))
+  universalVersionCode=$((baseVersionCode * 10))
+  universalApkName="${universalVersionCode}.apk"
 
-# TCHAP - Try to move and rename the downloaded universal signed APK
-baseVersionCode=$(((10#2000 + ${versionYear}) * 10000 + 10#${versionMonthNoLeadingZero} * 100 + 10#${versionReleaseNumber}))
-universalVersionCode=$((baseVersionCode * 10))
-universalApkName="${universalVersionCode}.apk"
+  # Check in ~/Downloads and ~/Download
+  downloadedApkPath=""
+  if [[ -f "${HOME}/Downloads/${universalApkName}" ]]; then
+      downloadedApkPath="${HOME}/Downloads/${universalApkName}"
+  elif [[ -f "${HOME}/Download/${universalApkName}" ]]; then
+      downloadedApkPath="${HOME}/Download/${universalApkName}"
+  fi
 
-# Check in ~/Downloads and ~/Download
-downloadedApkPath=""
-if [[ -f "${HOME}/Downloads/${universalApkName}" ]]; then
-    downloadedApkPath="${HOME}/Downloads/${universalApkName}"
-elif [[ -f "${HOME}/Download/${universalApkName}" ]]; then
-    downloadedApkPath="${HOME}/Download/${universalApkName}"
+  if [[ -n "${downloadedApkPath}" ]]; then
+      printf "Found universal APK at %s. Moving to %s...\n" "${downloadedApkPath}" "${signedReleaseDir}"
+      mv "${downloadedApkPath}" "${universalApkPath}"
+  else
+      printf "Warning: Universal APK %s not found in ~/Downloads or ~/Download. You will need to move it to %s manually if you want it included.\n" "${universalApkName}" "${signedReleaseDir}"
+      read -r -p "Press enter when ready to continue. "
+  fi
 fi
-
-if [[ -n "${downloadedApkPath}" ]]; then
-    printf "Found universal APK at %s. Moving to %s...\n" "${downloadedApkPath}" "${signedReleaseDir}"
-    mv "${downloadedApkPath}" "${signedReleaseDir}/app-gplay-tchap-withpinning-universal-release-signed.apk"
-else
-    printf "Warning: Universal APK %s not found in ~/Downloads or ~/Download. You will need to move it to %s manually if you want it included.\n" "${universalApkName}" "${signedReleaseDir}"
-    read -r -p "Press enter when ready to continue. "
-fi
-
-universalApkPath="${signedReleaseDir}/app-gplay-tchap-withpinning-universal-release-signed.apk"
 
 printf "\n================================================================================\n"
 printf "Creating the release on GitHub.\n"
