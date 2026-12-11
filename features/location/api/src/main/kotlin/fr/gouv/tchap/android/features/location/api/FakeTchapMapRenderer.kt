@@ -32,8 +32,8 @@ class FakeTchapMapRenderer : TchapMapRenderer {
     }
 
     override suspend fun generateMapSnapshot(
-        locationUiData: LocationUiData
-    ) {
-        return
+        locationUiData: LocationUiData,
+    ): Boolean {
+        return false
     }
 }

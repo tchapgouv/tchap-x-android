@@ -24,18 +24,23 @@
 
 package fr.gouv.tchap.android.features.location.api
 
-import android.util.Size
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import io.element.android.features.location.api.Location
 
 /**
- * Data used to display Location data in the message bottom sheet.
+ * Data used to generate and cache static map snapshots on device.
  */
 data class LocationUiData(
     // TCHAP Generate and load map on device
     val location: Location,
     val mapZoom: Double,
-    val mapSize: Size,
+    val mapSize: DpSize,
+    val density: Density,
 ) {
+    val widthPx: Int = with(density) { mapSize.width.roundToPx() }
+    val heightPx: Int = with(density) { mapSize.height.roundToPx() }
+
     override fun toString(): String {
         return StringBuilder()
             .append(location.lat)
@@ -44,9 +49,9 @@ data class LocationUiData(
             .append(",")
             .append(mapZoom)
             .append(",")
-            .append(mapSize.width)
+            .append(widthPx)
             .append("x")
-            .append(mapSize.height)
+            .append(heightPx)
             .toString()
     }
 }

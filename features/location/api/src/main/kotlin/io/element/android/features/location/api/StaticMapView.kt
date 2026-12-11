@@ -9,14 +9,12 @@
 package io.element.android.features.location.api
 
 import android.graphics.Bitmap
-import android.util.Size
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,10 +35,8 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
-import fr.gouv.tchap.android.features.location.api.DefaultTchapMapRenderer
-import fr.gouv.tchap.android.features.location.api.FakeTchapMapRenderer
-import fr.gouv.tchap.android.features.location.api.LocationUiData
-import fr.gouv.tchap.android.features.location.api.TchapMapRenderer
+import fr.gouv.tchap.android.features.location.api.TchapMapSnapshotErrorEffect
+import fr.gouv.tchap.android.features.location.api.rememberTchapMapSnapshotState
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.features.enterprise.api.remoteconfig.MapTilerConfig
 import io.element.android.features.location.api.internal.StaticMapPlaceholder
@@ -51,6 +47,10 @@ import io.element.android.libraries.designsystem.components.PinVariant
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.utils.CommonDrawables
+
+// :tchap: Map snapshot rendering - Stable Coil Extras.Key to avoid reloading on every recomposition
+private val retryHashExtraKey = Extras.Key(0)
+// :tchap: end
 
 /**
  * Shows a static map image downloaded via a third party service's static maps API.
@@ -142,7 +142,6 @@ private fun BoxWithConstraintsScope.LoadableMapContent(
     darkMode: Boolean,
 ) {
     val context = LocalContext.current
-    val isInspectionMode = LocalInspectionMode.current
     var retryHash by remember { mutableIntStateOf(0) }
     val builder = rememberStaticMapBuilder(mapTilerConfig)
 
@@ -157,30 +156,13 @@ private fun BoxWithConstraintsScope.LoadableMapContent(
         )
         Triple(painter, state, ContentScale.Crop)
     } else {
-        val tchapMapRenderer: TchapMapRenderer = remember(darkMode, isInspectionMode) {
-         if (isInspectionMode) {
-             FakeTchapMapRenderer()
-            } else {
-                DefaultTchapMapRenderer(darkMode, context)
-            }
-        }
-        // :tchap end
-
-        // :tchap: Try to retrieve the imageFile that was created earlier
-        val locationUiData = remember(location, zoom, constraints.maxWidth, constraints.maxHeight) {
-            LocationUiData(location, zoom, Size(constraints.maxWidth, constraints.maxHeight))
-        }
-        val imageFile = remember(locationUiData) {
-            tchapMapRenderer.getStaticMapFileFromLocation(locationUiData)
-        }
-        // :tchap end
-
-        val painter = rememberAsyncImagePainter(
-            model = if (builder == null || constraints.isZero) {
-                // Avoid building a URL if there is no map provider or if any of the size constraints is zero
-                null
-            } else {
-                ImageRequest.Builder(context)
+        // :tchap: Map snapshot rendering - Delegate local snapshot generation and caching to Tchap helper
+//        val painter = rememberAsyncImagePainter(
+//            model = if (builder == null || constraints.isZero) {
+//                // Avoid building a URL if there is no map provider or if any of the size constraints is zero
+//                null
+//            } else {
+//                ImageRequest.Builder(context)
 //                    .data(
 //                        builder.build(
 //                            lat = location.lat,
@@ -192,25 +174,62 @@ private fun BoxWithConstraintsScope.LoadableMapContent(
 //                            density = LocalDensity.current.density,
 //                        )
 //                    )
-                    .data(imageFile) // :tchap: Use the locally generated snapshot of location (instead of request call)
+//                    .size(width = constraints.maxWidth, height = constraints.maxHeight)
+//                    .apply {
+//                        extras.set(Extras.Key("retry_hash"), retryHash).build()
+//                    }
+//                    .build()
+//            }
+//        )
+//
+//        val state by painter.state.collectAsState()
+
+        val snapshotState = rememberTchapMapSnapshotState(
+            location = location,
+            zoom = zoom,
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
+            hasValidSize = !constraints.isZero && constraints.hasBoundedWidth && constraints.hasBoundedHeight,
+            darkMode = darkMode,
+            mapTilerConfig = mapTilerConfig,
+        )
+        val imageRequest = remember(
+            context,
+            builder,
+            snapshotState.readyFile,
+            snapshotState.reloadVersion,
+            constraints.maxWidth,
+            constraints.maxHeight,
+            retryHash,
+        ) {
+            if (builder == null || snapshotState.readyFile == null) {
+                // Avoid building a URL if there is no map provider or if any of the size constraints is zero
+                null
+            } else {
+                ImageRequest.Builder(context)
+                    .data(snapshotState.readyFile)
                     .size(width = constraints.maxWidth, height = constraints.maxHeight)
                     .apply {
-                        extras.set(Extras.Key("retry_hash"), retryHash).build()
+                        extras.set(retryHashExtraKey, retryHash + snapshotState.reloadVersion)
                     }
                     .build()
             }
-        )
-
-        // :tchap: Generate locally snapshot of location if it doesn't exist
-        LaunchedEffect(imageFile, locationUiData) {
-            if (!imageFile.exists()) {
-             tchapMapRenderer.generateMapSnapshot(locationUiData)
-             painter.restart()
-            }
         }
+
+        val painter = rememberAsyncImagePainter(
+            model = imageRequest,
+        )
         // :tchap: end
 
         val state by painter.state.collectAsState()
+
+        // :tchap: Map snapshot rendering - Recover if Coil fails to decode the local snapshot file
+        TchapMapSnapshotErrorEffect(
+            snapshotState = snapshotState,
+            painterState = state,
+        )
+        // :tchap: end
+
         Triple(painter, state, ContentScale.Fit)
     }
 
@@ -231,7 +250,10 @@ private fun BoxWithConstraintsScope.LoadableMapContent(
         is AsyncImagePainter.State.Error -> {
             StaticMapPlaceholder(
                 painter = painterResource(R.drawable.blurred_map),
-                canReload = builder?.isServiceAvailable() == true && state is AsyncImagePainter.State.Error,
+                // :tchap: Map snapshot rendering - Always let clicks pass through to open ShowLocationView
+                // canReload = builder?.isServiceAvailable() == true && state is AsyncImagePainter.State.Error,
+                canReload = false,
+                // :tchap: end
                 contentDescription = contentDescription,
                 width = maxWidth,
                 height = maxHeight,
