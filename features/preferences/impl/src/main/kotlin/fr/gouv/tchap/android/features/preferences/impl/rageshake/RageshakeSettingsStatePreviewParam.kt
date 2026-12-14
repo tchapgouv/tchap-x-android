@@ -26,15 +26,25 @@ package fr.gouv.tchap.android.features.preferences.impl.rageshake
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.element.android.features.rageshake.api.preferences.aRageshakePreferencesState
+import kotlin.time.Duration.Companion.seconds
 
 open class RageshakeSettingsStatePreviewParam : PreviewParameterProvider<RageshakeSettingsState> {
     override val values: Sequence<RageshakeSettingsState>
         get() = sequenceOf(
             RageshakeSettingsState(
-                rageshakePreferencesState = aRageshakePreferencesState(isEnabled = true, isSupported = true, sensitivity = 0.5f)
+                rageshakePreferencesState = aRageshakePreferencesState(isEnabled = true, isSupported = true, sensitivity = 0.5f),
+                temporaryScreenshotUnlockRemaining = null,
+                eventSink = {},
             ),
             RageshakeSettingsState(
-                rageshakePreferencesState = aRageshakePreferencesState(isEnabled = true, isSupported = false, sensitivity = 0.5f)
+                rageshakePreferencesState = aRageshakePreferencesState(isEnabled = true, isSupported = false, sensitivity = 0.5f),
+                temporaryScreenshotUnlockRemaining = null,
+                eventSink = {},
+            ),
+            RageshakeSettingsState(
+                rageshakePreferencesState = aRageshakePreferencesState(isEnabled = true, isSupported = true, sensitivity = 0.5f),
+                temporaryScreenshotUnlockRemaining = 165.seconds,
+                eventSink = {},
             ),
         )
 }

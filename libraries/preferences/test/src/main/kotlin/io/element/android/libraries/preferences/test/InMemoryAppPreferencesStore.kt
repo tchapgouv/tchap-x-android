@@ -38,6 +38,9 @@ class InMemoryAppPreferencesStore(
     callRingtone: NotificationSound = NotificationSound.SystemDefault,
     callRingtoneChannelVersion: Int = 0,
     callRingtoneDisplayName: String? = null,
+    // :tchap: Allow temporary screenshots
+    allowScreenshotsUntil: Long? = null,
+    // :tchap: end
 ) : AppPreferencesStore {
     private val isDeveloperModeEnabled = MutableStateFlow(isDeveloperModeEnabled)
     private val isOtherAccountsExpanded = MutableStateFlow(isOtherAccountsExpanded)
@@ -56,6 +59,9 @@ class InMemoryAppPreferencesStore(
     private val callRingtone = MutableStateFlow(callRingtone)
     private val callRingtoneChannelVersion = MutableStateFlow(callRingtoneChannelVersion)
     private val callRingtoneDisplayName = MutableStateFlow(callRingtoneDisplayName)
+    // :tchap: Allow temporary screenshots
+    private val allowScreenshotsUntil = MutableStateFlow(allowScreenshotsUntil)
+    // :tchap: end
 
     override suspend fun setDeveloperModeEnabled(enabled: Boolean) {
         isDeveloperModeEnabled.value = enabled
@@ -191,6 +197,16 @@ class InMemoryAppPreferencesStore(
             callRingtoneDisplayName = callRingtoneDisplayName.value,
         )
     }
+
+    // :tchap: Allow temporary screenshots
+    override suspend fun setAllowScreenshotsUntil(untilEpochMillis: Long?) {
+        allowScreenshotsUntil.value = untilEpochMillis
+    }
+
+    override fun getAllowScreenshotsUntilFlow(): Flow<Long?> {
+        return allowScreenshotsUntil
+    }
+    // :tchap: end
 
     override suspend fun reset() {
         // No op

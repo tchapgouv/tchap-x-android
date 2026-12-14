@@ -22,13 +22,21 @@ import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.cryptography.api.SecretKeyRepository
 import io.element.android.libraries.cryptography.test.SimpleSecretKeyRepository
 import io.element.android.libraries.matrix.test.core.aBuildMeta
+import io.element.android.libraries.preferences.api.store.AppPreferencesStore
+import io.element.android.libraries.preferences.test.InMemoryAppPreferencesStore
 import io.element.android.libraries.sessionstorage.api.observer.SessionObserver
 import io.element.android.libraries.sessionstorage.test.observer.FakeSessionObserver
 import io.element.android.services.appnavstate.api.AppForegroundStateService
 import io.element.android.services.appnavstate.test.FakeAppForegroundStateService
+import io.element.android.services.toolbox.api.systemclock.SystemClock
+import io.element.android.services.toolbox.test.systemclock.FakeSystemClock
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 class DefaultLockScreenServiceTest {
     @Test
@@ -79,6 +87,76 @@ class DefaultLockScreenServiceTest {
             assertThat(awaitItem()).isFalse()
         }
     }
+
+    // :tchap: Allow temporary screenshots
+    @Test
+    fun `temporary screenshot unlock enables for 3 minutes and expires automatically`() = runTest {
+        val clock = FakeSystemClock(epochMillisResult = 10_000L)
+        val appPreferencesStore = InMemoryAppPreferencesStore()
+        val sut = createDefaultLockScreenService(
+            appPreferencesStore = appPreferencesStore,
+            systemClock = clock,
+        )
+
+        assertThat(sut.temporaryScreenshotUnlockRemaining.value).isNull()
+
+        sut.setTemporaryScreenshotUnlock(true)
+        runCurrent()
+        assertThat(sut.temporaryScreenshotUnlockRemaining.value).isEqualTo(3.minutes)
+
+        // Advance wall clock and virtual time by 3 minutes
+        clock.epochMillisResult += 3.minutes.inWholeMilliseconds
+        advanceTimeBy(3.minutes.inWholeMilliseconds)
+        runCurrent()
+        assertThat(sut.temporaryScreenshotUnlockRemaining.value).isNull()
+    }
+
+    @Test
+    fun `temporary screenshot unlock can be disabled manually before expiration`() = runTest {
+        val clock = FakeSystemClock(epochMillisResult = 10_000L)
+        val appPreferencesStore = InMemoryAppPreferencesStore()
+        val sut = createDefaultLockScreenService(
+            appPreferencesStore = appPreferencesStore,
+            systemClock = clock,
+        )
+
+        sut.setTemporaryScreenshotUnlock(true)
+        runCurrent()
+        assertThat(sut.temporaryScreenshotUnlockRemaining.value).isEqualTo(3.minutes)
+
+        sut.setTemporaryScreenshotUnlock(false)
+        runCurrent()
+        assertThat(sut.temporaryScreenshotUnlockRemaining.value).isNull()
+    }
+
+    @Test
+    fun `temporary screenshot unlock resumes remaining time after app restart`() = runTest {
+        val clock = FakeSystemClock(epochMillisResult = 100_000L)
+        val appPreferencesStore = InMemoryAppPreferencesStore(
+            allowScreenshotsUntil = 100_000L + 90.seconds.inWholeMilliseconds,
+        )
+        val sut = createDefaultLockScreenService(
+            appPreferencesStore = appPreferencesStore,
+            systemClock = clock,
+        )
+        runCurrent()
+        assertThat(sut.temporaryScreenshotUnlockRemaining.value).isEqualTo(90.seconds)
+    }
+
+    @Test
+    fun `temporary screenshot unlock expires immediately if persisted timestamp is in the past`() = runTest {
+        val clock = FakeSystemClock(epochMillisResult = 500_000L)
+        val appPreferencesStore = InMemoryAppPreferencesStore(
+            allowScreenshotsUntil = 400_000L,
+        )
+        val sut = createDefaultLockScreenService(
+            appPreferencesStore = appPreferencesStore,
+            systemClock = clock,
+        )
+        runCurrent()
+        assertThat(sut.temporaryScreenshotUnlockRemaining.value).isNull()
+    }
+    // :tchap: end
 }
 
 private fun TestScope.createDefaultLockScreenService(
@@ -93,6 +171,10 @@ private fun TestScope.createDefaultLockScreenService(
     appForegroundStateService: AppForegroundStateService = FakeAppForegroundStateService(),
     biometricAuthenticatorManager: BiometricAuthenticatorManager = FakeBiometricAuthenticatorManager(),
     buildMeta: BuildMeta = aBuildMeta(),
+    // :tchap: Allow temporary screenshots
+    appPreferencesStore: AppPreferencesStore = InMemoryAppPreferencesStore(),
+    systemClock: SystemClock = FakeSystemClock(),
+    // :tchap: end
 ) = DefaultLockScreenService(
     lockScreenConfig = lockScreenConfig,
     lockScreenStore = lockScreenStore,
@@ -102,4 +184,8 @@ private fun TestScope.createDefaultLockScreenService(
     appForegroundStateService = appForegroundStateService,
     biometricAuthenticatorManager = biometricAuthenticatorManager,
     buildMeta = buildMeta,
+    // :tchap: Allow temporary screenshots
+    appPreferencesStore = appPreferencesStore,
+    systemClock = systemClock,
+    // :tchap: end
 )
