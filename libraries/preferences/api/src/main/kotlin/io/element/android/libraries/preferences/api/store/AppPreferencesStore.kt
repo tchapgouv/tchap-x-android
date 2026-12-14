@@ -156,6 +156,20 @@ interface AppPreferencesStore {
     /** Single-snapshot read of all sound prefs; used at boot to seed channels without N reads. */
     suspend fun getNotificationSoundChannelConfig(): NotificationSoundChannelConfig
 
+    // :tchap: Allow temporary screenshots
+    /**
+     * Persists the epoch timestamp (in milliseconds) until which screenshots are temporarily allowed,
+     * or `null` when temporary screenshots are disabled.
+     */
+    suspend fun setAllowScreenshotsUntil(untilEpochMillis: Long?)
+
+    /**
+     * Epoch timestamp (in milliseconds) until which screenshots are temporarily allowed,
+     * or `null` when disabled.
+     */
+    fun getAllowScreenshotsUntilFlow(): Flow<Long?>
+    // :tchap: end
+
     /** Erases every app preference, so they all fall back to their defaults. */
     suspend fun reset()
 }

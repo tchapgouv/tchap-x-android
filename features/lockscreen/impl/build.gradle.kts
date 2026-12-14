@@ -42,6 +42,9 @@ dependencies {
     implementation(projects.libraries.uiStrings)
     implementation(projects.libraries.sessionStorage.api)
     implementation(projects.services.appnavstate.api)
+    // :tchap: Allow temporary screenshots
+    implementation(projects.services.toolbox.api)
+    // :tchap: end
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.biometric)
 
@@ -52,5 +55,9 @@ dependencies {
     testImplementation(projects.libraries.cryptography.impl)
     testImplementation(projects.libraries.sessionStorage.test)
     testImplementation(projects.services.appnavstate.test)
+    // :tchap: Allow temporary screenshots
+    testImplementation(projects.libraries.preferences.test)
+    testImplementation(projects.services.toolbox.test)
+    // :tchap: end
     testImplementation(projects.features.logout.test)
 }

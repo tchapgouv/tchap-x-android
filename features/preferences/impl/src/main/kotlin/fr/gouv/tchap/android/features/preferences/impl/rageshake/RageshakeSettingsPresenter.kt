@@ -25,19 +25,36 @@
 package fr.gouv.tchap.android.features.preferences.impl.rageshake
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import dev.zacsweers.metro.Inject
+import io.element.android.features.lockscreen.api.LockScreenService
 import io.element.android.features.rageshake.api.preferences.RageshakePreferencesState
 import io.element.android.libraries.architecture.Presenter
 
 @Inject
 class RageshakeSettingsPresenter(
     private val rageshakePreferencesPresenter: Presenter<RageshakePreferencesState>,
+    private val lockScreenService: LockScreenService,
 ) : Presenter<RageshakeSettingsState> {
     @Composable
     override fun present(): RageshakeSettingsState {
         val rageshakePreferencesState = rageshakePreferencesPresenter.present()
+        val temporaryScreenshotUnlockRemaining by lockScreenService
+            .temporaryScreenshotUnlockRemaining
+            .collectAsState()
+
+        fun handleEvent(event: RageshakeSettingsEvent) {
+            when (event) {
+                is RageshakeSettingsEvent.SetAllowScreenshots -> {
+                    lockScreenService.setTemporaryScreenshotUnlock(event.enabled)
+                }
+            }
+        }
         return RageshakeSettingsState(
             rageshakePreferencesState = rageshakePreferencesState,
+            temporaryScreenshotUnlockRemaining = temporaryScreenshotUnlockRemaining,
+            eventSink = ::handleEvent,
         )
     }
 }
