@@ -25,7 +25,13 @@
 package fr.gouv.tchap.android.features.preferences.impl.rageshake
 
 import io.element.android.features.rageshake.api.preferences.RageshakePreferencesState
+import kotlin.time.Duration
 
 data class RageshakeSettingsState(
     val rageshakePreferencesState: RageshakePreferencesState,
-)
+    val temporaryScreenshotUnlockRemaining: Duration?,
+    val eventSink: (RageshakeSettingsEvent) -> Unit,
+) {
+    val isTemporaryScreenshotUnlockEnabled: Boolean
+        get() = temporaryScreenshotUnlockRemaining != null
+}

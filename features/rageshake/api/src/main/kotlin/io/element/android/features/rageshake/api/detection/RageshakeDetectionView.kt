@@ -16,6 +16,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -38,8 +39,9 @@ fun RageshakeDetectionView(
     val eventSink = state.eventSink
     val context = LocalContext.current
 
-    // TCHAP : disable-screenshots
+    // :tchap: Allow temporary screenshots - Temporarily allow screenshot during rageshake capture
     AllowScreenshotEffect(state.takeScreenshot || state.showDialog)
+    // :tchap: end
 
     OnLifecycleEvent { _, event ->
         when (event) {
@@ -69,7 +71,7 @@ fun RageshakeDetectionView(
     }
 }
 
-// TCHAP : disable-screenshots
+// :tchap: Allow temporary screenshots - Temporarily clear FLAG_SECURE for rageshake capture
 @Composable
 private fun AllowScreenshotEffect(enabled: Boolean) {
     val activity = LocalActivity.current ?: return
@@ -94,6 +96,7 @@ private fun AllowScreenshotEffect(enabled: Boolean) {
         }
     }
 }
+// :tchap: end
 
 @Composable
 private fun TakeScreenshot(
@@ -102,6 +105,10 @@ private fun TakeScreenshot(
     val view = LocalView.current
     val latestOnScreenshot by rememberUpdatedState(onScreenshot)
     LaunchedEffect(Unit) {
+        // :tchap: Allow temporary screenshots - Wait for FLAG_SECURE removal to be rendered before PixelCopy
+        withFrameNanos {}
+        withFrameNanos {}
+        // :tchap: end
         view.screenshot {
             latestOnScreenshot(it)
         }

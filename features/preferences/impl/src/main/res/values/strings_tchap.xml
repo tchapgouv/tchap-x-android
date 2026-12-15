@@ -26,4 +26,8 @@
     <string name="tchap_screen_advanced_settings_clear_cache">"Clear cache"</string>
     <string name="tchap_screen_notification_settings_account_notifications_title">"Enable account notifications (all devices)"</string>
     <string name="tchap_screen_notification_settings_account_notifications_disabled_banner">"Notifications are disabled for your entire Tchap account. You will not receive any notifications on any device."</string>
+    <string name="tchap_screen_screenshots_section_title">"Screenshots"</string>
+    <string name="tchap_screen_screenshots_allow_title">"Allow screenshots"</string>
+    <string name="tchap_screen_screenshots_allow_remaining">"Allowed for %1$s"</string>
+    <string name="tchap_screen_screenshots_allow_description">"Allows screenshots and screen recordings for 3 minutes, then turns off automatically. Blocking by default protects your conversations against malicious apps that could capture your screen without your permission."</string>
 </resources>
