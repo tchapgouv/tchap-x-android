@@ -222,10 +222,14 @@ private fun generateVisioUrl() = "$LASUITE_VISIO_URL${generateSegment(3)}-${gene
 // :tchap: end
 
 private fun MessagePrefix.toMarkdown() = when (this) {
+<<<<<<< HEAD
     // :tchap: Add Visio SlashCommand
     MessagePrefix.LaSuiteVisio -> generateVisioUrl()
     // :tchap: end
     MessagePrefix.Shrug -> "¯\\\\_(ツ)\\_/¯"
+=======
+    MessagePrefix.Shrug -> """¯\\_(ツ)\_/¯"""
+>>>>>>> main-element
     MessagePrefix.TableFlip -> "(╯°□°）╯︵ ┻━┻"
     MessagePrefix.Unflip -> "┬──┬ ノ( ゜-゜ノ)"
     MessagePrefix.Lenny -> "( ͡° ͜ʖ ͡°)"

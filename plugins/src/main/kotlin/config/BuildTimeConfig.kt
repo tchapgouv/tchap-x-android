@@ -83,4 +83,5 @@ object BuildTimeConfig {
     // TODO: Tchap - Check what is mobile link
     const val ELEMENT_LINKS_ENABLED: Boolean = true
     const val ELEMENT_MOBILE_LINK_PATH: String = "/element/"
+    const val MATRIX_SCHEME_LINKS_ENABLED: Boolean = false
 }
