@@ -59,6 +59,7 @@ class InMemoryAppPreferencesStore(
     private val callRingtone = MutableStateFlow(callRingtone)
     private val callRingtoneChannelVersion = MutableStateFlow(callRingtoneChannelVersion)
     private val callRingtoneDisplayName = MutableStateFlow(callRingtoneDisplayName)
+
     // :tchap: Allow temporary screenshots
     private val allowScreenshotsUntil = MutableStateFlow(allowScreenshotsUntil)
     // :tchap: end

@@ -43,6 +43,7 @@ interface LockScreenService {
     fun isPinSetup(): Flow<Boolean>
 
     // :tchap: Allow temporary screenshots
+
     /**
      * Check isDebug to allow screenshots.
      */

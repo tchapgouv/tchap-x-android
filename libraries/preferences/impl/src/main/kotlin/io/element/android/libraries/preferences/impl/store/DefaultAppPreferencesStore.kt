@@ -48,6 +48,7 @@ private val messageSoundDisplayNameKey = stringPreferencesKey("notificationMessa
 private val callRingtoneUriKey = stringPreferencesKey("notificationCallRingtoneUri")
 private val callRingtoneChannelVersionKey = intPreferencesKey("notificationCallRingtoneChannelVersion")
 private val callRingtoneDisplayNameKey = stringPreferencesKey("notificationCallRingtoneDisplayName")
+
 // :tchap: Allow temporary screenshots
 private val allowScreenshotsUntilKey = longPreferencesKey("allowScreenshotsUntil")
 // :tchap: end
