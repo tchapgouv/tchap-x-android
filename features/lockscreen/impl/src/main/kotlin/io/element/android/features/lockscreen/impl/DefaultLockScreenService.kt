@@ -11,6 +11,7 @@ package io.element.android.features.lockscreen.impl
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
+import fr.gouv.tchap.android.features.lockscreen.impl.screenshot.TemporaryScreenshotNotificationManager
 import io.element.android.features.lockscreen.api.LockScreenLockState
 import io.element.android.features.lockscreen.api.LockScreenService
 import io.element.android.features.lockscreen.impl.biometric.BiometricAuthenticatorManager
@@ -55,6 +56,7 @@ class DefaultLockScreenService(
     // :tchap: Allow temporary screenshots
     private val appPreferencesStore: AppPreferencesStore,
     private val systemClock: SystemClock,
+    private val temporaryScreenshotNotificationManager: TemporaryScreenshotNotificationManager,
     // :tchap: end
 ) : LockScreenService {
     private val _lockState = MutableStateFlow<LockScreenLockState>(LockScreenLockState.Unlocked)
@@ -152,13 +154,26 @@ class DefaultLockScreenService(
             appPreferencesStore.getAllowScreenshotsUntilFlow().collectLatest { untilEpochMillis ->
                 if (untilEpochMillis == null) {
                     _temporaryScreenshotUnlockRemaining.value = null
+                    temporaryScreenshotNotificationManager.cancel()
                     return@collectLatest
                 }
                 val maxDurationMillis = TEMPORARY_SCREENSHOT_UNLOCK_DURATION.inWholeMilliseconds
+                val initialRemainingMillis = untilEpochMillis - systemClock.epochMillis()
+                if (initialRemainingMillis <= 0L || initialRemainingMillis > maxDurationMillis) {
+                    _temporaryScreenshotUnlockRemaining.value = null
+                    temporaryScreenshotNotificationManager.cancel()
+                    appPreferencesStore.setAllowScreenshotsUntil(null)
+                    return@collectLatest
+                }
+                temporaryScreenshotNotificationManager.show(
+                    untilEpochMillis = untilEpochMillis,
+                    remainingMillis = initialRemainingMillis,
+                )
                 while (true) {
                     val remainingMillis = untilEpochMillis - systemClock.epochMillis()
                     if (remainingMillis <= 0L || remainingMillis > maxDurationMillis) {
                         _temporaryScreenshotUnlockRemaining.value = null
+                        temporaryScreenshotNotificationManager.cancel()
                         appPreferencesStore.setAllowScreenshotsUntil(null)
                         break
                     }
