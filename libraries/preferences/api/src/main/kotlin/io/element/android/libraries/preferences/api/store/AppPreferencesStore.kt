@@ -157,6 +157,7 @@ interface AppPreferencesStore {
     suspend fun getNotificationSoundChannelConfig(): NotificationSoundChannelConfig
 
     // :tchap: Allow temporary screenshots
+
     /**
      * Persists the epoch timestamp (in milliseconds) until which screenshots are temporarily allowed,
      * or `null` when temporary screenshots are disabled.
