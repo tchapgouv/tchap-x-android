@@ -50,13 +50,9 @@
   <string name="screen_labs_enable_gallery">"Gallerie d’images"</string>
   <string name="screen_labs_enable_gallery_description">"Envoyez plusieurs images ou vidéos en un seul message. Fonctionne parfaitement sur mobile, mais pas encore supporté sur le web."</string>
   <string name="screen_labs_enable_knocking">"Demander à rejoindre"</string>
-<<<<<<< HEAD
   <string name="screen_labs_enable_knocking_description">"Les membres peuvent demander l’accès à un salon privé. Stable sur mobile, une version web existe mais est encore expérimentale."</string><!-- Tchap: Custom string -->
-=======
-  <string name="screen_labs_enable_knocking_description">"Les utilisateurs peuvent demander l’accès à un salon privé. Stable sur mobile, une version web existe mais est encore expérimentale."</string>
   <string name="screen_labs_enable_native_calls">"Activer Element Call natif"</string>
   <string name="screen_labs_enable_native_calls_description_android">"Bénéficiez des dernières fonctionnalités d’appel et d’une interface mise à jour, développée spécifiquement pour Android."</string>
->>>>>>> main-element
   <string name="screen_labs_enable_threads">"Activez les fils de discussion."</string>
   <string name="screen_labs_enable_threads_description">"Un changement entraînera le redémarrage de l’application."</string>
   <string name="screen_labs_header_description">"Découvrez nos dernières idées en cours de développement. Ces fonctionnalités ne sont pas encore finalisées; elles peuvent être instables et évoluer."</string>

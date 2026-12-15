@@ -46,13 +46,9 @@ import io.element.android.libraries.di.annotations.SessionCoroutineScope
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
 import io.element.android.libraries.matrix.api.core.EventId
-<<<<<<< HEAD
-import io.element.android.libraries.matrix.api.permalink.PermalinkBuilder
+import io.element.android.libraries.matrix.api.permalink.MentionLinkBuilder
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.join.JoinRule
-=======
-import io.element.android.libraries.matrix.api.permalink.MentionLinkBuilder
->>>>>>> main-element
 import io.element.android.libraries.matrix.api.timeline.Timeline
 import io.element.android.libraries.mediaupload.api.MediaOptimizationConfig
 import io.element.android.libraries.mediaupload.api.MediaOptimizationConfigProvider
@@ -568,7 +564,7 @@ class AttachmentsPreviewPresenter(
                 inReplyToEventId = inReplyToEventId,
             ).getOrThrow()
         } else {
-<<<<<<< HEAD
+            sendActionState.value = SendActionState.Sending.Uploading(mediaUploadInfos)
             // :tchap: Enable multi medias selection by sending multiple messages
 //            mediaSender.sendGallery(
 //                mediaUploadInfos = mediaUploadInfos,
@@ -596,15 +592,6 @@ class AttachmentsPreviewPresenter(
                 }
             }
             // :tchap: end
-=======
-            sendActionState.value = SendActionState.Sending.Uploading(mediaUploadInfos)
-            mediaSender.sendGallery(
-                mediaUploadInfos = mediaUploadInfos,
-                caption = caption,
-                formattedCaption = null,
-                inReplyToEventId = inReplyToEventId,
-            ).getOrThrow()
->>>>>>> main-element
         }
     }.fold(
         onSuccess = {

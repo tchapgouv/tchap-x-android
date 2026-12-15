@@ -96,11 +96,8 @@ import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomInfo
 import io.element.android.libraries.matrix.api.room.RoomMembersState
 import io.element.android.libraries.matrix.api.room.history.RoomHistoryVisibility
-<<<<<<< HEAD
 import io.element.android.libraries.matrix.api.room.powerlevels.permissionsAsState
 import io.element.android.libraries.matrix.api.roomdirectory.RoomVisibility
-=======
->>>>>>> main-element
 import io.element.android.libraries.matrix.api.timeline.Timeline
 import io.element.android.libraries.matrix.api.timeline.item.SendTarget
 import io.element.android.libraries.matrix.api.timeline.item.event.EventOrTransactionId
@@ -201,17 +198,11 @@ class MessagesPresenter(
         val canOpenThreadList by featureFlagService.isFeatureEnabledFlow(FeatureFlags.Threads).collectAsState(initial = false)
         val isCurrentlySharingLiveLocationInRoom by remember { liveLocationShareManager.isCurrentlySharing(room.roomId) }.collectAsState()
 
-<<<<<<< HEAD
         // :tchap: Hide Identity Change State
         val showIdentityChangeStateView by featureFlagService.isFeatureEnabledFlow(FeatureFlags.ShowIdentityChangeStateView).collectAsState(initial = false)
         // :tchap: end
 
-        val userEventPermissions by room.permissionsAsState(UserEventPermissions.DEFAULT) { perms ->
-            perms.userEventPermissions()
-        }
-=======
         val userEventPermissions by room.userEventPermissionsAsState()
->>>>>>> main-element
 
         val roomAvatar by remember {
             derivedStateOf { roomInfo.avatarData() }

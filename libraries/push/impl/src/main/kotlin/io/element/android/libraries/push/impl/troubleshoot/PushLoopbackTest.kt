@@ -8,12 +8,9 @@
 
 package io.element.android.libraries.push.impl.troubleshoot
 
-<<<<<<< HEAD
-=======
 import dev.zacsweers.metro.ContributesIntoSet
 import io.element.android.libraries.core.log.logger.LoggerTag
 import io.element.android.libraries.di.SessionScope
->>>>>>> main-element
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.push.api.PushService
 import io.element.android.libraries.push.api.gateway.PushGatewayFailure
@@ -34,15 +31,11 @@ import kotlinx.coroutines.withTimeout
 import timber.log.Timber
 import kotlin.time.Duration.Companion.seconds
 
-<<<<<<< HEAD
+private val loggerTag = LoggerTag("PushLoopbackTest", LoggerTag.PushLoggerTag)
+
 // :tchap: Disable this test because the server is not configured to accept it (returns HTTP 503).
 // @ContributesIntoSet(SessionScope::class)
 // :tchap: end
-=======
-private val loggerTag = LoggerTag("PushLoopbackTest", LoggerTag.PushLoggerTag)
-
-@ContributesIntoSet(SessionScope::class)
->>>>>>> main-element
 class PushLoopbackTest(
     private val sessionId: SessionId,
     private val pushService: PushService,

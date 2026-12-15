@@ -35,23 +35,28 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -71,7 +76,8 @@ import io.element.android.libraries.designsystem.components.BigIcon
 import io.element.android.libraries.designsystem.components.button.BackButton
 import io.element.android.libraries.designsystem.components.dialogs.ConfirmationDialog
 import io.element.android.libraries.designsystem.components.dialogs.ErrorDialog
-import io.element.android.libraries.designsystem.components.form.textFieldState
+import io.element.android.libraries.designsystem.components.form.StripLineSeparatorsInputTransformation
+import io.element.android.libraries.designsystem.modifiers.bringIntoViewOnImeVisible
 import io.element.android.libraries.designsystem.modifiers.onTabOrEnterKeyFocusNext
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
@@ -86,7 +92,6 @@ import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.testtags.testTag
 import io.element.android.libraries.ui.strings.CommonStrings
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginHintView(
     state: LoginHintState,
@@ -227,24 +232,37 @@ private fun LoginForm(
     isLoading: Boolean,
     onSubmit: () -> Unit,
 ) {
-    var loginFieldState by textFieldState(stateValue = state.formState.login)
+    val loginFieldState = rememberTextFieldState(initialText = state.formState.login)
 
     val focusManager = LocalFocusManager.current
-    val eventSink = state.eventSink
+    val currentLogin by rememberUpdatedState(state.formState.login)
+    val currentEventSink by rememberUpdatedState(state.eventSink)
+
+    LaunchedEffect(loginFieldState) {
+        snapshotFlow { loginFieldState.text.toString() }
+            .collect { text ->
+                val sanitized = text.trim()
+                if (sanitized != currentLogin) {
+                    currentEventSink(LoginHintEvents.SetLogin(sanitized))
+                }
+            }
+    }
 
     var hasFocusBeenLost by remember { mutableStateOf(false) }
     var wasFocused by remember { mutableStateOf(false) }
 
-    val isInvalid = loginFieldState.isNotEmpty() && !TchapPatterns.isEmail(loginFieldState)
+    val loginText = loginFieldState.text.toString().trim()
+    val isInvalid = loginText.isNotEmpty() && !TchapPatterns.isEmail(loginText)
     val showError = isInvalid && hasFocusBeenLost
 
     Column {
         TextField(
             label = stringResource(R.string.tchap_screen_login_hint_label),
-            value = loginFieldState,
+            state = loginFieldState,
             enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
+                .bringIntoViewOnImeVisible()
                 .onTabOrEnterKeyFocusNext(focusManager)
                 .testTag(TestTags.loginEmailUsername)
                 .onFocusChanged { focusState ->
@@ -258,27 +276,29 @@ private fun LoginForm(
                     contentType = ContentType.Username
                 },
             placeholder = stringResource(R.string.tchap_screen_login_hint_label),
-            onValueChange = {
-                val sanitized = it.sanitize()
-                loginFieldState = sanitized
-                eventSink(LoginHintEvents.SetLogin(sanitized))
-            },
+            inputTransformation = StripLineSeparatorsInputTransformation,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next
+                imeAction = ImeAction.Done
             ),
-            keyboardActions = KeyboardActions(
-                onDone = { onSubmit() }
-            ),
-            singleLine = true,
+            onKeyboardAction = {
+                if (state.submitEnabled && !isLoading) {
+                    onSubmit()
+                }
+            },
+            lineLimits = TextFieldLineLimits.SingleLine,
             validity = if (showError) TextFieldValidity.Invalid else TextFieldValidity.None,
             supportingText = if (showError) stringResource(R.string.tchap_screen_login_invalid_email_error) else null,
-            trailingIcon = if (loginFieldState.isNotEmpty()) {
+            trailingIcon = if (loginFieldState.text.isNotEmpty()) {
                 {
-                    Box(Modifier.clickable {
-                        loginFieldState = ""
-                        eventSink(LoginHintEvents.SetLogin(""))
-                    }) {
+                    Box(
+                        Modifier.clickable(
+                            onClickLabel = stringResource(CommonStrings.action_clear),
+                            role = Role.Button,
+                        ) {
+                            loginFieldState.clearText()
+                        }
+                    ) {
                         Icon(
                             imageVector = CompoundIcons.Close(),
                             contentDescription = stringResource(CommonStrings.action_clear),
@@ -291,13 +311,6 @@ private fun LoginForm(
             },
         )
     }
-}
-
-/**
- * Ensure that the string does not contain any new line characters, which can happen when pasting values, and automatically trim the value.
- */
-private fun String.sanitize(): String {
-    return replace("\n", "").trim()
 }
 
 @Composable

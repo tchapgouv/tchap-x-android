@@ -8,6 +8,8 @@
 
 package io.element.android.features.createroom.impl.configureroom
 
+import android.R.attr.maxLines
+import android.R.attr.minLines
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,9 +74,11 @@ import io.element.android.libraries.matrix.api.spaces.SpaceRoom
 import io.element.android.libraries.matrix.ui.components.AvatarActionBottomSheet
 import io.element.android.libraries.matrix.ui.components.AvatarPickerState
 import io.element.android.libraries.matrix.ui.components.AvatarPickerView
+import io.element.android.libraries.matrix.ui.room.address.RoomAddressField
 import io.element.android.libraries.permissions.api.PermissionsView
 import io.element.android.libraries.ui.strings.CommonStrings
 import kotlinx.collections.immutable.ImmutableList
+import kotlin.jvm.optionals.getOrNull
 
 @Composable
 fun ConfigureRoomView(
@@ -144,15 +148,10 @@ fun ConfigureRoomView(
             Spacer(modifier = Modifier.height(16.dp))
             RoomTopic(
                 modifier = Modifier.padding(horizontal = 16.dp),
-<<<<<<< HEAD
-                topic = state.config.topic.orEmpty(),
-                onTopicChange = { state.eventSink(ConfigureRoomEvent.TopicChanged(it)) },
+                topic = state.topic,
                 // :tchap: specific values when isSpace
                 isSpace = isSpace,
                 // :tchap: end
-=======
-                topic = state.topic,
->>>>>>> main-element
             )
             // :tchap: Disable RoomJoinRuleOptions in space creation
             if (!isSpace) {
@@ -178,19 +177,18 @@ fun ConfigureRoomView(
                     },
                 )
             }
-<<<<<<< HEAD
 
             // :tchap: Disable room address customization
 //            if (state.config.visibilityState !is RoomVisibilityState.Private) {
 //                ListSectionHeader(title = stringResource(R.string.screen_create_room_room_address_section_title))
 //                RoomAddressField(
 //                    modifier = Modifier.padding(horizontal = 16.dp),
-//                    address = state.config.visibilityState.roomAddress().getOrNull().orEmpty(),
+//                    state = state.roomAddress,
 //                    homeserverName = state.homeserverName,
 //                    addressValidity = state.roomAddressValidity,
-//                    onAddressChange = { state.eventSink(ConfigureRoomEvent.RoomAddressChanged(it)) },
 //                    label = null,
 //                    supportingText = stringResource(R.string.screen_create_room_room_address_section_footer),
+//                    inputTransformation = LowercaseInputTransformation,
 //                )
 //            }
             // :tchap: end
@@ -215,27 +213,6 @@ fun ConfigureRoomView(
                     onClick = {
                         state.eventSink(ConfigureRoomEvent.PublicRoomLimitedToFederation(!state.config.isPublicRoomLimited))
                     },
-=======
-            RoomJoinRuleOptions(
-                options = state.availableJoinRules,
-                selected = state.config.visibilityState.joinRuleItem,
-                parentSpace = state.config.parentSpace,
-                onOptionClick = {
-                    focusManager.clearFocus()
-                    state.eventSink(ConfigureRoomEvent.JoinRuleChanged(it))
-                },
-            )
-            if (state.config.visibilityState !is RoomVisibilityState.Private) {
-                ListSectionHeader(title = stringResource(R.string.screen_create_room_room_address_section_title))
-                RoomAddressField(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    state = state.roomAddress,
-                    homeserverName = state.homeserverName,
-                    addressValidity = state.roomAddressValidity,
-                    label = null,
-                    supportingText = stringResource(R.string.screen_create_room_room_address_section_footer),
-                    inputTransformation = LowercaseInputTransformation,
->>>>>>> main-element
                 )
             }
             // :tchap: end
@@ -336,29 +313,22 @@ private fun RoomNameWithAvatar(
 
 @Composable
 private fun RoomTopic(
-<<<<<<< HEAD
-    topic: String,
-    onTopicChange: (String) -> Unit,
+    topic: TextFieldState,
     // TCHAP : specific values when isSpace
     isSpace: Boolean,
-=======
-    topic: TextFieldState,
->>>>>>> main-element
     modifier: Modifier = Modifier,
 ) {
     TextField(
         modifier = modifier,
         label = stringResource(R.string.screen_create_room_topic_label),
-<<<<<<< HEAD
-        value = topic,
-        onValueChange = onTopicChange,
-        // TCHAP : specific values when isSpace
-        minLines = if (isSpace) 8 else 1,
-        maxLines = if (isSpace) 8 else 3,
-=======
         state = topic,
-        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
->>>>>>> main-element
+        // :tchap: Specific values when isSpace
+//        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
+        lineLimits = TextFieldLineLimits.MultiLine(
+            minHeightInLines = if (isSpace) 8 else 1,
+            maxHeightInLines = if (isSpace) 8 else 3
+        ),
+        // :tchap: end
         placeholder = stringResource(R.string.screen_create_room_topic_placeholder),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,

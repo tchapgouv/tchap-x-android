@@ -265,13 +265,9 @@ class ConfigureRoomPresenter(
         fun handleEvent(event: ConfigureRoomEvent) {
             when (event) {
                 is ConfigureRoomEvent.JoinRuleChanged -> dataStore.setJoinRule(event.joinRuleItem)
-<<<<<<< HEAD
-                is ConfigureRoomEvent.RoomAddressChanged -> dataStore.setRoomAddress(event.roomAddress)
                 // :tchap: Add toggle to enable/disable public room federation
                 is ConfigureRoomEvent.PublicRoomLimitedToFederation -> dataStore.setIsPublicRoomLimited(event.isPublicRoomLimited)
                 // :tchap: end
-=======
->>>>>>> main-element
                 is ConfigureRoomEvent.CreateRoom -> createRoom(createRoomConfig)
                 is ConfigureRoomEvent.HandleAvatarAction -> {
                     when (event.action) {

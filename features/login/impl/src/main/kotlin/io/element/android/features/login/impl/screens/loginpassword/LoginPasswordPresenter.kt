@@ -82,15 +82,7 @@ class LoginPasswordPresenter(
         loggedInState: MutableState<AsyncData<SessionId>>,
     ) = launch {
         loggedInState.value = AsyncData.Loading()
-<<<<<<< HEAD
-
-        // Tchap: [beta DINUM] - intercept login here in formState.login.
-        val matrixId = convertIdToMatrixId(formState.login)
-
-        authenticationService.login(matrixId.trim(), formState.password)
-=======
         authenticationService.login(login.text.toString().trim(), password.text.toString())
->>>>>>> main-element
             .onSuccess { sessionId ->
                 saveAccountProviderToHistory()
                 loggedInState.value = AsyncData.Success(sessionId)

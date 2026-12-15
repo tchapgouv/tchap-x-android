@@ -8,12 +8,9 @@
 
 package io.element.android.features.securebackup.impl.enter
 
-<<<<<<< HEAD
 import io.element.android.features.logout.api.direct.DirectLogoutState
-=======
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
->>>>>>> main-element
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyViewState
 import io.element.android.libraries.architecture.AsyncAction
 
