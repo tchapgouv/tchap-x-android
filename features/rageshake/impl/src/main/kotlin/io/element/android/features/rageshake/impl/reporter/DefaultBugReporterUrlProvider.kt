@@ -59,6 +59,7 @@ internal fun EnterpriseService.bugReportHttpUrlFlow(sessionId: SessionId?, matri
                 BugReportUrl.UseDefault -> {
                     val serverName = sessionId?.let { matrixClientProvider?.getOrNull(it)?.userIdServerName() }
                         ?: sessionId?.domainName
+                        ?: resolveFallbackHomeserver()
                         ?: ""
 
                     if (serverName.isNotEmpty()) {
@@ -77,3 +78,20 @@ internal fun EnterpriseService.bugReportHttpUrlFlow(sessionId: SessionId?, matri
         }
         .map { it?.toHttpUrl() }
 }
+
+// :tchap: Custom Bug report path - Pick and cache one random homeserver from the build list when no account is signed in
+private val fallbackHomeserverLock = Any()
+
+@Volatile
+private var fallbackBugReportHomeserver: String? = null
+
+private fun EnterpriseService.resolveFallbackHomeserver(): String? {
+    val homeservers = defaultHomeserverList()
+    if (homeservers.isEmpty()) return null
+    fallbackBugReportHomeserver?.takeIf { it in homeservers }?.let { return it }
+    return synchronized(fallbackHomeserverLock) {
+        fallbackBugReportHomeserver?.takeIf { it in homeservers }
+            ?: homeservers.random().also { fallbackBugReportHomeserver = it }
+    }
+}
+// :tchap: end

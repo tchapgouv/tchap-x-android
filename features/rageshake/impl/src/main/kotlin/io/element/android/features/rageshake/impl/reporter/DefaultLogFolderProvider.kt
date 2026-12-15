@@ -36,7 +36,6 @@ class DefaultLogFolderProvider(
                 combine(
                     // :tchap: Custom Bug report path
 //                    sessionIds.map { enterpriseService.bugReportHttpUrlFlow(it) }
-                    // TODO : TCHAP - Maybe define a default server to send bug report when no account is signed in (actually default Element)
                     sessionIds.map { enterpriseService.bugReportHttpUrlFlow(it, null) }
                     // :tchap: end
                 ) { urls ->
