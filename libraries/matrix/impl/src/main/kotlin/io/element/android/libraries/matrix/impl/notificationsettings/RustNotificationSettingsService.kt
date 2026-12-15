@@ -149,6 +149,18 @@ class RustNotificationSettingsService(
         }
     }
 
+    override suspend fun isAccountNotificationsEnabled(): Result<Boolean> = withContext(dispatchers.io) {
+        runCatchingExceptions {
+            notificationSettings.await().isAccountNotificationsEnabled()
+        }
+    }
+
+    override suspend fun setAccountNotificationsEnabled(enabled: Boolean): Result<Unit> = withContext(dispatchers.io) {
+        runCatchingExceptions {
+            notificationSettings.await().setAccountNotificationsEnabled(enabled)
+        }
+    }
+
     override suspend fun getRoomsWithUserDefinedRules(): Result<List<RoomId>> = withContext(dispatchers.io) {
         runCatchingExceptions {
                 notificationSettings.await().getRoomsWithUserDefinedRules(enabled = true).map(::RoomId)

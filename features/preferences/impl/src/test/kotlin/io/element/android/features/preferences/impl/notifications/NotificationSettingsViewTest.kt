@@ -25,6 +25,8 @@ import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.tests.testutils.EnsureNeverCalled
 import io.element.android.tests.testutils.EnsureNeverCalledWithParam
 import io.element.android.tests.testutils.EventsRecorder
+import io.element.android.tests.testutils.assertNoNodeWithText
+import io.element.android.tests.testutils.assertNodeWithTextIsDisplayed
 import io.element.android.tests.testutils.clickOn
 import io.element.android.tests.testutils.ensureCalledOnce
 import io.element.android.tests.testutils.ensureCalledOnceWithParam
@@ -94,6 +96,42 @@ class NotificationSettingsViewTest : RobolectricTestParameter() {
             )
             clickOn(R.string.screen_notification_settings_direct_chats)
         }
+        eventsRecorder.assertSingle(NotificationSettingsEvent.RefreshSystemNotificationsEnabled)
+    }
+
+    @Config(qualifiers = "h1024dp")
+    @Test
+    fun `clicking on account notifications toggle emits the expected events`(
+        @TestParameter initialState: Boolean,
+    ) = runAndroidComposeUiTest {
+        val eventsRecorder = EventsRecorder<NotificationSettingsEvent>()
+        setNotificationSettingsView(
+            state = aNotificationSettingsState(
+                matrixSettings = aValidMatrixSettings(accountNotificationsEnabled = initialState),
+                eventSink = eventsRecorder
+            ),
+        )
+        clickOn(R.string.screen_notification_settings_account_notifications_title)
+        eventsRecorder.assertList(
+            listOf(
+                NotificationSettingsEvent.RefreshSystemNotificationsEnabled,
+                NotificationSettingsEvent.SetAccountNotificationsEnabled(!initialState)
+            )
+        )
+    }
+
+    @Config(qualifiers = "h1024dp")
+    @Test
+    fun `when account notifications are disabled, banner is displayed and device toggle is hidden`() = runAndroidComposeUiTest {
+        val eventsRecorder = EventsRecorder<NotificationSettingsEvent>()
+        setNotificationSettingsView(
+            state = aNotificationSettingsState(
+                matrixSettings = aValidMatrixSettings(accountNotificationsEnabled = false),
+                eventSink = eventsRecorder
+            ),
+        )
+        assertNodeWithTextIsDisplayed(R.string.screen_notification_settings_account_notifications_disabled_banner)
+        assertNoNodeWithText(R.string.screen_notification_settings_enable_notifications)
         eventsRecorder.assertSingle(NotificationSettingsEvent.RefreshSystemNotificationsEnabled)
     }
 

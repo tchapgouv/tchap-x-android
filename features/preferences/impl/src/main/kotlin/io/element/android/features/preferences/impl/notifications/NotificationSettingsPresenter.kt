@@ -212,6 +212,9 @@ class NotificationSettingsPresenter(
 
         fun handleEvent(event: NotificationSettingsEvent) {
             when (event) {
+                is NotificationSettingsEvent.SetAccountNotificationsEnabled -> {
+                    localCoroutineScope.setAccountNotificationsEnabled(event.enabled, changeNotificationSettingAction)
+                }
                 is NotificationSettingsEvent.SetAtRoomNotificationsEnabled -> {
                     localCoroutineScope.setAtRoomNotificationsEnabled(event.enabled, changeNotificationSettingAction)
                 }
@@ -468,11 +471,13 @@ class NotificationSettingsPresenter(
             return@launch
         }
 
+        val accountNotificationsEnabled = notificationSettingsService.isAccountNotificationsEnabled().getOrDefault(true)
         val callNotificationsEnabled = notificationSettingsService.isCallEnabled().getOrThrow()
         val atRoomNotificationsEnabled = notificationSettingsService.isRoomMentionEnabled().getOrThrow()
         val inviteForMeNotificationsEnabled = notificationSettingsService.isInviteForMeEnabled().getOrThrow()
 
         target.value = NotificationSettingsState.MatrixSettings.Valid(
+            accountNotificationsEnabled = accountNotificationsEnabled,
             atRoomNotificationsEnabled = atRoomNotificationsEnabled,
             callNotificationsEnabled = callNotificationsEnabled,
             inviteForMeNotificationsEnabled = inviteForMeNotificationsEnabled,
@@ -510,6 +515,12 @@ class NotificationSettingsPresenter(
                 target.value = NotificationSettingsState.MatrixSettings.Invalid(fixFailed = true)
             }
         )
+    }
+
+    private fun CoroutineScope.setAccountNotificationsEnabled(enabled: Boolean, action: MutableState<AsyncAction<Unit>>) = launch {
+        action.runUpdatingStateNoSuccess {
+            notificationSettingsService.setAccountNotificationsEnabled(enabled)
+        }
     }
 
     private fun CoroutineScope.setAtRoomNotificationsEnabled(enabled: Boolean, action: MutableState<AsyncAction<Unit>>) = launch {

@@ -156,6 +156,14 @@ open class NotificationSettingsStatePreviewParam : PreviewParameterProvider<Noti
                     currentPushDistributor = AsyncData.Failure(Exception("Failed to get distributor")),
                 ),
             ),
+            // Account notifications disabled
+            listOf(
+                aNotificationSettingsState(
+                    matrixSettings = aValidMatrixSettings(
+                        accountNotificationsEnabled = false,
+                    ),
+                ),
+            ),
         ).flatten()
 }
 
@@ -196,12 +204,14 @@ fun aNotificationSettingsState(
 )
 
 fun aValidMatrixSettings(
+    accountNotificationsEnabled: Boolean = true,
     atRoomNotificationsEnabled: Boolean = true,
     callNotificationsEnabled: Boolean = true,
     inviteForMeNotificationsEnabled: Boolean = true,
     defaultGroupNotificationMode: RoomNotificationMode? = RoomNotificationMode.MENTIONS_AND_KEYWORDS_ONLY,
     defaultOneToOneNotificationMode: RoomNotificationMode? = RoomNotificationMode.ALL_MESSAGES,
 ) = NotificationSettingsState.MatrixSettings.Valid(
+    accountNotificationsEnabled = accountNotificationsEnabled,
     atRoomNotificationsEnabled = atRoomNotificationsEnabled,
     callNotificationsEnabled = callNotificationsEnabled,
     inviteForMeNotificationsEnabled = inviteForMeNotificationsEnabled,

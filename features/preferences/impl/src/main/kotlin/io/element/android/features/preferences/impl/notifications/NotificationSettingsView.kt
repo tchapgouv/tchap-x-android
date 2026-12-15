@@ -102,6 +102,7 @@ fun NotificationSettingsView(
             is NotificationSettingsState.MatrixSettings.Valid -> NotificationSettingsContentView(
                 matrixSettings = state.matrixSettings,
                 state = state,
+                onAccountNotificationsEnabledChange = { state.eventSink(NotificationSettingsEvent.SetAccountNotificationsEnabled(it)) },
                 onNotificationsEnabledChange = { state.eventSink(NotificationSettingsEvent.SetNotificationsEnabled(it)) },
                 onGroupChatsClick = { onOpenEditDefault(false) },
                 onDirectChatsClick = { onOpenEditDefault(true) },
@@ -125,6 +126,7 @@ fun NotificationSettingsView(
 private fun NotificationSettingsContentView(
     matrixSettings: NotificationSettingsState.MatrixSettings.Valid,
     state: NotificationSettingsState,
+    onAccountNotificationsEnabledChange: (Boolean) -> Unit,
     onNotificationsEnabledChange: (Boolean) -> Unit,
     onGroupChatsClick: () -> Unit,
     onDirectChatsClick: () -> Unit,
@@ -138,11 +140,20 @@ private fun NotificationSettingsContentView(
     if (systemSettings.appNotificationsEnabled && !systemSettings.systemNotificationsEnabled) {
         SystemNotificationOffItem()
     }
-    MainNotificationSwitch(
-        appNotificationsEnabled = systemSettings.appNotificationsEnabled,
-        onNotificationsEnabledChange = onNotificationsEnabledChange,
+    if (!matrixSettings.accountNotificationsEnabled) {
+        AccountNotificationsDisabledItem()
+    }
+    AccountNotificationSwitch(
+        accountNotificationsEnabled = matrixSettings.accountNotificationsEnabled,
+        onAccountNotificationsEnabledChange = onAccountNotificationsEnabledChange,
     )
-    if (systemSettings.appNotificationsEnabled) {
+    if (matrixSettings.accountNotificationsEnabled) {
+        MainNotificationSwitch(
+            appNotificationsEnabled = systemSettings.appNotificationsEnabled,
+            onNotificationsEnabledChange = onNotificationsEnabledChange,
+        )
+    }
+    if (systemSettings.appNotificationsEnabled && matrixSettings.accountNotificationsEnabled) {
         if (!state.fullScreenIntentPermissionsState.permissionGranted) {
             FullScreenPermissionNotGrantedItem(
                 onClick = {
@@ -196,6 +207,30 @@ private fun SystemNotificationOffItem() {
         onClick = {
             context.startNotificationSettingsIntent()
         }
+    )
+}
+
+@Composable
+private fun AccountNotificationsDisabledItem() {
+    PreferenceCategory(showTopDivider = false) {
+        ListItem(
+            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.NotificationsOffSolid())),
+            content = {
+                Text(stringResource(id = R.string.screen_notification_settings_account_notifications_disabled_banner))
+            },
+        )
+    }
+}
+
+@Composable
+private fun AccountNotificationSwitch(
+    accountNotificationsEnabled: Boolean,
+    onAccountNotificationsEnabledChange: (Boolean) -> Unit,
+) {
+    PreferenceSwitch(
+        title = stringResource(id = R.string.screen_notification_settings_account_notifications_title),
+        isChecked = accountNotificationsEnabled,
+        onCheckedChange = onAccountNotificationsEnabledChange,
     )
 }
 

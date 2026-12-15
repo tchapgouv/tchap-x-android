@@ -64,6 +64,7 @@ class NotificationSettingsPresenterTest {
             assertThat(loadedState.appSettings.appNotificationsEnabled).isTrue()
             assertThat(loadedState.appSettings.systemNotificationsEnabled).isTrue()
             val valid = loadedState.matrixSettings as? NotificationSettingsState.MatrixSettings.Valid
+            assertThat(valid?.accountNotificationsEnabled).isTrue()
             assertThat(valid?.atRoomNotificationsEnabled).isFalse()
             assertThat(valid?.callNotificationsEnabled).isFalse()
             assertThat(valid?.inviteForMeNotificationsEnabled).isFalse()
@@ -220,6 +221,47 @@ class NotificationSettingsPresenterTest {
             }.last()
             val updatedMatrixState = updatedState.matrixSettings as? NotificationSettingsState.MatrixSettings.Valid
             assertThat(updatedMatrixState?.atRoomNotificationsEnabled).isTrue()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `present - set account notifications enabled`() = runTest {
+        val notificationSettingsService = FakeNotificationSettingsService(initialAccountNotificationsEnabled = true)
+        val presenter = createNotificationSettingsPresenter(notificationSettingsService)
+        presenter.test {
+            val loadedState = consumeItemsUntilPredicate {
+                it.matrixSettings is NotificationSettingsState.MatrixSettings.Valid
+            }.last()
+            val valid = loadedState.matrixSettings as? NotificationSettingsState.MatrixSettings.Valid
+            assertThat(valid?.accountNotificationsEnabled).isTrue()
+
+            loadedState.eventSink(NotificationSettingsEvent.SetAccountNotificationsEnabled(false))
+
+            val updatedState = consumeItemsUntilPredicate {
+                (it.matrixSettings as? NotificationSettingsState.MatrixSettings.Valid)?.accountNotificationsEnabled == false
+            }.last()
+            val updatedValid = updatedState.matrixSettings as? NotificationSettingsState.MatrixSettings.Valid
+            assertThat(updatedValid?.accountNotificationsEnabled).isFalse()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `present - set account notifications enabled error`() = runTest {
+        val notificationSettingsService = FakeNotificationSettingsService(initialAccountNotificationsEnabled = true)
+        notificationSettingsService.givenSetAccountNotificationsError(AN_EXCEPTION)
+        val presenter = createNotificationSettingsPresenter(notificationSettingsService)
+        presenter.test {
+            val loadedState = consumeItemsUntilPredicate {
+                it.matrixSettings is NotificationSettingsState.MatrixSettings.Valid
+            }.last()
+            loadedState.eventSink(NotificationSettingsEvent.SetAccountNotificationsEnabled(false))
+
+            val errorState = consumeItemsUntilPredicate {
+                it.changeNotificationSettingAction.isFailure()
+            }.last()
+            assertThat(errorState.changeNotificationSettingAction.isFailure()).isTrue()
             cancelAndIgnoreRemainingEvents()
         }
     }
