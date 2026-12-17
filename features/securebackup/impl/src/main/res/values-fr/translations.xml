@@ -66,7 +66,7 @@
   <string name="screen_recovery_key_change_success">"Code de vérification modifé"</string><!-- Tchap: Custom string -->
   <string name="screen_recovery_key_change_title">"Changer le code de vérification ?"</string><!-- Tchap: Custom string -->
   <string name="screen_recovery_key_check_key_title">"Saisir le code de vérification"</string><!-- Tchap: Custom string -->
-  <string name="screen_recovery_key_check_subtitle">"Saisissez le code de vérification que vous avez enregistré pour vérifier qu’il est correcte et active."</string><!-- Tchap: Custom string -->
+  <string name="screen_recovery_key_check_subtitle">"Saisissez le code de vérification que vous avez enregistré pour vérifier qu’il est correct et actif."</string><!-- Tchap: Custom string -->
   <string name="screen_recovery_key_check_success_title">"Votre code de vérification est actif."</string><!-- Tchap: Custom string -->
   <string name="screen_recovery_key_check_title">"Vérifiez votre code de vérification"</string><!-- Tchap: Custom string -->
   <string name="screen_recovery_key_confirm_description">"Assurez vous que personne d’autre ne regarde votre écran !"</string>
