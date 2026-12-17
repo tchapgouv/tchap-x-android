@@ -225,7 +225,7 @@ private fun MessagePrefix.toMarkdown() = when (this) {
     // :tchap: Add Visio SlashCommand
     MessagePrefix.LaSuiteVisio -> generateVisioUrl()
     // :tchap: end
-    MessagePrefix.Shrug -> "¯\\\\_(ツ)\\_/¯"
+    MessagePrefix.Shrug -> """¯\\_(ツ)\_/¯"""
     MessagePrefix.TableFlip -> "(╯°□°）╯︵ ┻━┻"
     MessagePrefix.Unflip -> "┬──┬ ノ( ゜-゜ノ)"
     MessagePrefix.Lenny -> "( ͡° ͜ʖ ͡°)"

@@ -9,7 +9,9 @@
 package io.element.android.features.preferences.impl.user.editprofile
 
 import android.net.Uri
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import com.google.common.truth.Truth.assertThat
+import io.element.android.libraries.androidutils.file.OutgoingFiles
 import io.element.android.libraries.androidutils.file.TemporaryUriDeleter
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.core.meta.BuildMeta
@@ -45,10 +47,14 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.File
 
 @ExperimentalCoroutinesApi
 class EditUserProfilePresenterTest {
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+
     @get:Rule
     val warmUpRule = WarmUpRule()
 
@@ -81,7 +87,8 @@ class EditUserProfilePresenterTest {
         navigator: EditUserProfileNavigator = FakeEditUserProfileNavigator(),
         matrixUser: MatrixUser = aMatrixUser(),
         permissionsPresenter: PermissionsPresenter = FakePermissionsPresenter(),
-        temporaryUriDeleter: TemporaryUriDeleter = FakeTemporaryUriDeleter(),
+        temporaryUriDeleter: TemporaryUriDeleter = FakeTemporaryUriDeleter {},
+        outgoingFiles: OutgoingFiles = OutgoingFiles(temporaryFolder.root),
         mediaOptimizationConfigProvider: FakeMediaOptimizationConfigProvider = FakeMediaOptimizationConfigProvider(),
     ): EditUserProfilePresenter {
         return EditUserProfilePresenter(
@@ -92,6 +99,7 @@ class EditUserProfilePresenterTest {
             mediaPickerProvider = fakePickerProvider,
             mediaPreProcessor = fakeMediaPreProcessor,
             temporaryUriDeleter = temporaryUriDeleter,
+            outgoingFiles = outgoingFiles,
             permissionsPresenterFactory = FakePermissionsPresenterFactory(permissionsPresenter),
             mediaOptimizationConfigProvider = mediaOptimizationConfigProvider,
         )
@@ -104,7 +112,7 @@ class EditUserProfilePresenterTest {
         presenter.test {
             val initialState = awaitItem()
             assertThat(initialState.userId).isEqualTo(user.userId)
-            assertThat(initialState.displayName).isEqualTo(user.displayName)
+            assertThat(initialState.displayName.text.toString()).isEqualTo(user.displayName)
             assertThat(initialState.userAvatarUrl).isEqualTo(AN_AVATAR_URL)
             assertThat(initialState.avatarActions).containsExactly(
                 AvatarAction.ChoosePhoto,
@@ -161,7 +169,7 @@ class EditUserProfilePresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("New name"))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("New name")
             val withUpdatedName = awaitItem()
             withUpdatedName.eventSink(EditUserProfileEvent.Exit)
             val withConfirmation = awaitItem()
@@ -194,21 +202,21 @@ class EditUserProfilePresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            assertThat(initialState.displayName).isEqualTo("Name")
+            assertThat(initialState.displayName.text.toString()).isEqualTo("Name")
             assertThat(initialState.userAvatarUrl).isEqualTo(AN_AVATAR_URL)
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("Name II"))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("Name II")
             awaitItem().apply {
-                assertThat(displayName).isEqualTo("Name II")
+                assertThat(displayName.text.toString()).isEqualTo("Name II")
                 assertThat(userAvatarUrl).isEqualTo(AN_AVATAR_URL)
             }
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("Name III"))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("Name III")
             awaitItem().apply {
-                assertThat(displayName).isEqualTo("Name III")
+                assertThat(displayName.text.toString()).isEqualTo("Name III")
                 assertThat(userAvatarUrl).isEqualTo(AN_AVATAR_URL)
             }
             initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.Remove))
             awaitItem().apply {
-                assertThat(displayName).isEqualTo("Name III")
+                assertThat(displayName.text.toString()).isEqualTo("Name III")
                 assertThat(userAvatarUrl).isNull()
             }
         }
@@ -284,10 +292,10 @@ class EditUserProfilePresenterTest {
             val initialState = awaitItem()
             assertThat(initialState.saveButtonEnabled).isFalse()
             // Once a change is made, the save button is enabled
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("Name II"))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("Name II")
             assertThat(awaitItem().saveButtonEnabled).isTrue()
             // If it's reverted then the save disables again
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("Name"))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("Name")
             assertThat(awaitItem().saveButtonEnabled).isFalse()
             // Make a change...
             initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.Remove))
@@ -317,10 +325,10 @@ class EditUserProfilePresenterTest {
             val initialState = awaitItem()
             assertThat(initialState.saveButtonEnabled).isFalse()
             // Once a change is made, the save button is enabled
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("Name II"))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("Name II")
             assertThat(awaitItem().saveButtonEnabled).isTrue()
             // If it's reverted then the save disables again
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("Name"))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("Name")
             assertThat(awaitItem().saveButtonEnabled).isFalse()
             // Make a change...
             initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
@@ -348,7 +356,7 @@ class EditUserProfilePresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("New name"))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("New name")
             initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.Remove))
             initialState.eventSink(EditUserProfileEvent.Save)
             consumeItemsUntilPredicate { matrixClient.setDisplayNameCalled && matrixClient.removeAvatarCalled && !matrixClient.uploadAvatarCalled }
@@ -369,7 +377,7 @@ class EditUserProfilePresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("   Name   "))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("   Name   ")
             initialState.eventSink(EditUserProfileEvent.Save)
             consumeItemsUntilTimeout()
             assertThat(matrixClient.setDisplayNameCalled).isFalse()
@@ -388,7 +396,7 @@ class EditUserProfilePresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(EditUserProfileEvent.UpdateDisplayName(""))
+            initialState.displayName.setTextAndPlaceCursorAtEnd("")
             initialState.eventSink(EditUserProfileEvent.Save)
             assertThat(matrixClient.setDisplayNameCalled).isFalse()
             assertThat(matrixClient.uploadAvatarCalled).isFalse()
@@ -402,12 +410,11 @@ class EditUserProfilePresenterTest {
         val matrixClient = FakeMatrixClient()
         val user = aMatrixUser(id = A_USER_ID.value, displayName = "Name", avatarUrl = AN_AVATAR_URL)
         val tmpFile = givenPickerReturnsFile()
+        val deletedUris = mutableListOf<Uri?>()
         val presenter = createEditUserProfilePresenter(
             matrixClient = matrixClient,
             matrixUser = user,
-            temporaryUriDeleter = FakeTemporaryUriDeleter(
-                deleteLambda = { assertThat(it).isEqualTo(userAvatarUri) }
-            ),
+            temporaryUriDeleter = FakeTemporaryUriDeleter { deletedUris += it },
         )
         try {
             presenter.test {
@@ -416,6 +423,8 @@ class EditUserProfilePresenterTest {
                 initialState.eventSink(EditUserProfileEvent.Save)
                 consumeItemsUntilPredicate { matrixClient.uploadAvatarCalled }
                 assertThat(matrixClient.uploadAvatarCalled).isTrue()
+                // The old avatar goes when a new one is picked, the picked file once it is uploaded.
+                assertThat(deletedUris).containsExactly(userAvatarUri, anotherAvatarUri).inOrder()
             }
         } finally {
             tmpFile.delete()
@@ -451,7 +460,7 @@ class EditUserProfilePresenterTest {
         val matrixClient = FakeMatrixClient().apply {
             givenSetDisplayNameResult(Result.failure(RuntimeException("!")))
         }
-        saveAndAssertFailure(user, matrixClient, EditUserProfileEvent.UpdateDisplayName("New name"))
+        saveAndAssertFailure(user, matrixClient) { it.displayName.setTextAndPlaceCursorAtEnd("New name") }
     }
 
     @Test
@@ -460,7 +469,7 @@ class EditUserProfilePresenterTest {
         val matrixClient = FakeMatrixClient().apply {
             givenRemoveAvatarResult(Result.failure(RuntimeException("!")))
         }
-        saveAndAssertFailure(user, matrixClient, EditUserProfileEvent.HandleAvatarAction(AvatarAction.Remove))
+        saveAndAssertFailure(user, matrixClient) { it.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.Remove)) }
     }
 
     @Test
@@ -471,7 +480,7 @@ class EditUserProfilePresenterTest {
             givenUploadAvatarResult(Result.failure(RuntimeException("!")))
         }
         try {
-            saveAndAssertFailure(user, matrixClient, EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+            saveAndAssertFailure(user, matrixClient) { it.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto)) }
         } finally {
             tmpFile.delete()
         }
@@ -488,7 +497,7 @@ class EditUserProfilePresenterTest {
         try {
             presenter.test {
                 val initialState = awaitItem()
-                initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("foo"))
+                initialState.displayName.setTextAndPlaceCursorAtEnd("foo")
                 initialState.eventSink(EditUserProfileEvent.Save)
                 skipItems(2)
                 assertThat(awaitItem().saveAction).isInstanceOf(AsyncAction.Failure::class.java)
@@ -500,7 +509,7 @@ class EditUserProfilePresenterTest {
         }
     }
 
-    private suspend fun saveAndAssertFailure(matrixUser: MatrixUser, matrixClient: MatrixClient, event: EditUserProfileEvent) {
+    private suspend fun saveAndAssertFailure(matrixUser: MatrixUser, matrixClient: MatrixClient, action: (EditUserProfileState) -> Unit) {
         val presenter = createEditUserProfilePresenter(
             matrixUser = matrixUser,
             matrixClient = matrixClient,
@@ -510,7 +519,7 @@ class EditUserProfilePresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(event)
+            action(initialState)
             initialState.eventSink(EditUserProfileEvent.Save)
             skipItems(1)
             assertThat(awaitItem().saveAction).isInstanceOf(AsyncAction.Loading::class.java)
