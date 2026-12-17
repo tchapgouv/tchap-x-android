@@ -243,7 +243,7 @@
   <string name="common_call_started">"Appel démarré"</string>
   <string name="common_call_you_declined">"Vous avez rejeté un appel"</string>
   <string name="common_chat_backup">"Sauvegarde des discussions"</string>
-  <string name="common_chats">"Conversations"</string>
+  <string name="common_chats">"Salons"</string><!-- Tchap: Custom string -->
   <string name="common_code_block">"Bloc de code"</string>
   <string name="common_copied_to_clipboard">"Copié dans le presse-papiers"</string>
   <string name="common_copyright">"Droits d’auteur"</string>
