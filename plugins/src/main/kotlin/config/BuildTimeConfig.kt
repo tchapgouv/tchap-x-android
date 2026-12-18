@@ -79,4 +79,11 @@ object BuildTimeConfig {
     const val GOOGLE_APP_ID_DEV_NIGHTLY = "1:1092909174787:android:190ed65bcb2965002a7e36"
     const val GOOGLE_APP_ID_DEV_DEBUG = "1:1092909174787:android:ab600c14603565a62a7e36"
     // :tchap: end
+
+    // :tchap: Disable Element links
+    // const val ELEMENT_LINKS_ENABLED: Boolean = true
+    const val ELEMENT_LINKS_ENABLED: Boolean = false
+    // :tchap: end
+    const val ELEMENT_MOBILE_LINK_PATH: String = "/element/"
+    const val MATRIX_SCHEME_LINKS_ENABLED: Boolean = false
 }

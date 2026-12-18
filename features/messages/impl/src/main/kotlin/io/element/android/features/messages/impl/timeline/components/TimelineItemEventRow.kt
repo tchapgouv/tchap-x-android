@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -43,8 +44,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
@@ -66,8 +70,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.constraintlayout.compose.ConstrainScope
-import androidx.constraintlayout.compose.ConstraintLayout
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.timeline.TimelineEvent
@@ -83,12 +85,21 @@ import io.element.android.features.messages.impl.timeline.model.TimelineItemSele
 import io.element.android.features.messages.impl.timeline.model.TimelineItemThreadInfo
 import io.element.android.features.messages.impl.timeline.model.bubble.BubbleState
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemAttachmentsContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemAudioContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemEncryptedContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemFileContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemGalleryContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemImageContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLegacyCallInviteContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLocationContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemPollContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRedactedContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRtcNotificationContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStateContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStickerContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVideoContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVoiceContent
 import io.element.android.features.messages.impl.timeline.model.event.aTimelineItemImageContent
@@ -264,9 +275,7 @@ fun TimelineItemEventRow(
         }
         if (canReply) {
             val state: SwipeableActionsState = rememberSwipeableActionsState()
-            val offset = state.offset.floatValue
             val swipeThresholdPx = 40.dp.toPx()
-            val thresholdCrossed = abs(offset) > swipeThresholdPx
             SwipeSensitivity(3f) {
                 Box(
                     Modifier
@@ -274,7 +283,7 @@ fun TimelineItemEventRow(
                         .offset(selectionContentOffset)
                 ) {
                     Row(modifier = Modifier.matchParentSize()) {
-                        ReplySwipeIndicator({ offset / 120 })
+                        ReplySwipeIndicator({ state.offset.floatValue / 120 })
                     }
                     TimelineItemEventRowContent(
                         selectionData = selectionData,
@@ -292,13 +301,13 @@ fun TimelineItemEventRow(
                         onReactionLongClick = { emoji -> onReactionLongClick(emoji, event) },
                         onMoreReactionsClick = { onMoreReactionsClick(event) },
                         modifier = Modifier
-                            .absoluteOffset { IntOffset(x = offset.roundToInt(), y = 0) }
+                            .absoluteOffset { IntOffset(x = state.offset.floatValue.roundToInt(), y = 0) }
                             .draggable(
                                 orientation = Orientation.Horizontal,
                                 enabled = !state.isResettingOnRelease && !isSelectionToggle,
                                 onDragStopped = {
                                     coroutineScope.launch {
-                                        if (thresholdCrossed) {
+                                        if (abs(state.offset.floatValue) > swipeThresholdPx) {
                                             onSwipeToReply()
                                         }
                                         state.resetOffset()
@@ -362,7 +371,8 @@ fun TimelineItemEventRow(
             state = ReadReceiptViewState(
                 sendState = sendState,
                 isLastOutgoingMessage = isLastOutgoingMessage,
-                receipts = event.readReceiptState.receipts,
+                renderReadReceipts = timelineRoomInfo.renderReadReceipts,
+                knownReceipts = event.readReceiptState.receipts,
             ),
             onReadReceiptsClick = { onReadReceiptClick(event) },
             // Not slid: the read receipts sit outside the slid content, so they stay pinned to the end edge in selection mode.
@@ -539,34 +549,25 @@ private fun TimelineItemEventRowContent(
     selectionIndicatorOffset: Density.() -> IntOffset = NoSelectionOffset,
     eventContentView: @Composable (Modifier, (ContentAvoidingLayoutData) -> Unit) -> Unit,
 ) {
-    fun ConstrainScope.linkStartOrEnd(event: TimelineItem.Event) = if (event.isMine) {
-        end.linkTo(parent.end)
-    } else {
-        start.linkTo(parent.start)
-    }
-
-    ConstraintLayout(
+    // Message bubble
+    val bubbleState = BubbleState(
+        groupPosition = event.groupPosition,
+        isMine = event.isMine,
+        timelineRoomInfo = timelineRoomInfo,
+    )
+    TimelineItemEventRowContentLayout(
         modifier = modifier
             .wrapContentHeight()
             .fillMaxWidth(),
+        isMine = event.isMine,
+        cutTopStart = bubbleState.cutTopStart,
+        isDm = timelineRoomInfo.isDm,
     ) {
-        val (
-            sender,
-            message,
-            reactions,
-            pinIcon,
-            selectionIndicator,
-        ) = createRefs()
-
         if (selectionData.canBeSelected) {
             SelectionIndicator(
                 selected = selectionData.isSelected,
                 modifier = Modifier
-                    .constrainAs(selectionIndicator) {
-                        start.linkTo(parent.start)
-                        top.linkTo(message.top)
-                        bottom.linkTo(message.bottom)
-                    }
+                    .layoutId(EventRowLayoutId.SelectionIndicator)
                     .offset(selectionIndicatorOffset)
                     .padding(start = 16.dp)
                     .size(24.dp),
@@ -581,11 +582,7 @@ private fun TimelineItemEventRowContent(
                 event.senderAvatar,
                 onUserDataClick,
                 Modifier
-                    .constrainAs(sender) {
-                        top.linkTo(parent.top)
-                        // Required for correct RTL layout
-                        start.linkTo(parent.start)
-                    }
+                    .layoutId(EventRowLayoutId.Sender)
                     .padding(horizontal = 16.dp)
                     .zIndex(1f),
             )
@@ -608,28 +605,8 @@ private fun TimelineItemEventRowContent(
             background to border
         }
 
-        // Message bubble
-        val bubbleState = BubbleState(
-            groupPosition = event.groupPosition,
-            isMine = event.isMine,
-            timelineRoomInfo = timelineRoomInfo,
-        )
         MessageEventBubble(
-            modifier = Modifier
-                .constrainAs(message) {
-                    val topMargin = if (bubbleState.cutTopStart) {
-                        NEGATIVE_MARGIN_FOR_BUBBLE
-                    } else {
-                        0.dp
-                    }
-                    top.linkTo(sender.bottom, margin = topMargin)
-                    if (event.isMine) {
-                        end.linkTo(parent.end, margin = 16.dp)
-                    } else {
-                        val startMargin = if (timelineRoomInfo.isDm) 16.dp else 16.dp + BUBBLE_INCOMING_OFFSET
-                        start.linkTo(parent.start, margin = startMargin)
-                    }
-                },
+            modifier = Modifier.layoutId(EventRowLayoutId.Message),
             state = bubbleState,
             interactionSource = interactionSource,
             onClick = onContentClick,
@@ -658,14 +635,7 @@ private fun TimelineItemEventRowContent(
                 modifier = Modifier
                     .padding(1.dp)
                     .size(16.dp)
-                    .constrainAs(pinIcon) {
-                        top.linkTo(message.top)
-                        if (event.isMine) {
-                            end.linkTo(message.start, margin = 8.dp)
-                        } else {
-                            start.linkTo(message.end, margin = 8.dp)
-                        }
-                    }
+                    .layoutId(EventRowLayoutId.PinIcon)
             )
         }
 
@@ -679,13 +649,10 @@ private fun TimelineItemEventRowContent(
                 onReactionLongClick = onReactionLongClick,
                 onMoreReactionsClick = { onMoreReactionsClick(event) },
                 modifier = Modifier
-                    .constrainAs(reactions) {
-                        top.linkTo(message.bottom, margin = (-4).dp)
-                        linkStartOrEnd(event)
-                    }
+                    .layoutId(EventRowLayoutId.Reactions)
                     .zIndex(1f)
                     .padding(
-                        // Note: due to the applied constraints, start is left for other's message and right for mine
+                        // Note: the reactions are aligned to the start for other's message and to the end for mine
                         // In design we want a offset of 6.dp compare to the bubble, so start is 22.dp (16 + 6)
                         start = when {
                             event.isMine -> 22.dp
@@ -700,6 +667,82 @@ private fun TimelineItemEventRowContent(
 }
 
 @Composable
+private fun TimelineItemEventRowContentLayout(
+    isMine: Boolean,
+    cutTopStart: Boolean,
+    isDm: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(
+        modifier = modifier,
+        content = content,
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val childConstraints = constraints.copyMaxDimensions()
+        fun measure(id: EventRowLayoutId) = measurables.firstOrNull { it.layoutId == id }?.measure(childConstraints)
+
+        val senderPlaceable = measure(EventRowLayoutId.Sender)
+        val messagePlaceable = checkNotNull(measure(EventRowLayoutId.Message))
+        val pinIconPlaceable = measure(EventRowLayoutId.PinIcon)
+        val reactionsPlaceable = measure(EventRowLayoutId.Reactions)
+        val selectionIndicatorPlaceable = measure(EventRowLayoutId.SelectionIndicator)
+
+        // The message bubble is placed below the sender, and overlaps it if the top start corner is cut out
+        val messageTopMargin = if (cutTopStart) NEGATIVE_MARGIN_FOR_BUBBLE.roundToPx() else 0
+        val messageY = ((senderPlaceable?.height ?: 0) + messageTopMargin).coerceAtLeast(0)
+        val messageX = if (isMine) {
+            width - 16.dp.roundToPx() - messagePlaceable.width
+        } else {
+            val startMargin = if (isDm) 16.dp else 16.dp + BUBBLE_INCOMING_OFFSET
+            startMargin.roundToPx()
+        }
+        val messageBottom = messageY + messagePlaceable.height
+        // Reactions slightly overlap the bottom of the message bubble
+        val reactionsY = messageBottom + (-4).dp.roundToPx()
+        // The selection indicator is vertically centered on the message bubble
+        val selectionIndicatorY = selectionIndicatorPlaceable?.let {
+            messageY + ((messagePlaceable.height - it.height) / 2f).roundToInt()
+        } ?: 0
+
+        // This is the equivalent of `maxOf(a, b, c, d)`:
+        // Chained `coerceAtLeast` calls avoid the `vararg` `maxOf` overload, which would allocate an array on every measure pass
+        val height = messageBottom
+            .coerceAtLeast(senderPlaceable?.height ?: 0)
+            .coerceAtLeast(pinIconPlaceable?.let { messageY + it.height } ?: 0)
+            .coerceAtLeast(reactionsPlaceable?.let { reactionsY + it.height } ?: 0)
+            .coerceAtLeast(selectionIndicatorPlaceable?.let { selectionIndicatorY + it.height } ?: 0)
+            .coerceIn(constraints.minHeight, constraints.maxHeight)
+
+        layout(width, height) {
+            selectionIndicatorPlaceable?.placeRelative(x = 0, y = selectionIndicatorY)
+            senderPlaceable?.placeRelative(x = 0, y = 0)
+            messagePlaceable.placeRelative(x = messageX, y = messageY)
+            pinIconPlaceable?.placeRelative(
+                x = if (isMine) {
+                    messageX - 8.dp.roundToPx() - pinIconPlaceable.width
+                } else {
+                    messageX + messagePlaceable.width + 8.dp.roundToPx()
+                },
+                y = messageY,
+            )
+            reactionsPlaceable?.placeRelative(
+                x = if (isMine) width - reactionsPlaceable.width else 0,
+                y = reactionsY,
+            )
+        }
+    }
+}
+
+private enum class EventRowLayoutId {
+    Sender,
+    Message,
+    PinIcon,
+    Reactions,
+    SelectionIndicator,
+}
+
+@Composable
 private fun MessageSenderInformation(
     senderId: UserId,
     senderProfile: ProfileDetails,
@@ -710,7 +753,9 @@ private fun MessageSenderInformation(
     val avatarColors = AvatarColorsProvider.provide(senderAvatar.id)
     Row(
         modifier = modifier
-            // Add external clickable modifier with no indicator so the touch target is larger than just the display name
+            // Add external clickable modifier with no indicator so the touch target is larger than just the display name.
+            // It must not get the keyboard focus, since it would not draw any focus indicator: the avatar and the name will get it.
+            .focusProperties { canFocus = false }
             .clickable(onClick = onClick, enabled = true, interactionSource = remember { MutableInteractionSource() }, indication = null)
             .clearAndSetSemantics {
                 hideFromAccessibility()
@@ -720,15 +765,24 @@ private fun MessageSenderInformation(
             modifier = Modifier
                 .testTag(TestTags.timelineItemSenderAvatar)
                 .clip(CircleShape)
-                .clickable(onClick = onClick),
+                .clickable(
+                    interactionSource = null,
+                    indication = ripple(focusRingShape = CircleShape),
+                    onClick = onClick,
+                ),
             avatarData = senderAvatar,
             avatarType = AvatarType.User,
         )
+        val senderNameShape = RoundedCornerShape(6.dp)
         SenderName(
             modifier = Modifier
                 .testTag(TestTags.timelineItemSenderName)
-                .clip(RoundedCornerShape(6.dp))
-                .clickable(onClick = onClick)
+                .clip(senderNameShape)
+                .clickable(
+                    interactionSource = null,
+                    indication = ripple(focusRingShape = senderNameShape),
+                    onClick = onClick,
+                )
                 .padding(horizontal = 4.dp),
             senderId = senderId,
             senderProfile = senderProfile,
@@ -783,20 +837,19 @@ private fun MessageEventBubbleContent(
     @Composable
     fun WithTimestampLayout(
         timestampPosition: TimestampPosition,
-        eventSink: (TimelineEvent.TimelineItemEvent) -> Unit,
+        timestampEventSink: (TimelineEvent.TimelineItemEvent) -> Unit,
         modifier: Modifier = Modifier,
         canShrinkContent: Boolean = false,
         content: @Composable (onContentLayoutChange: (ContentAvoidingLayoutData) -> Unit) -> Unit,
     ) {
-        @Suppress("NAME_SHADOWING")
-        val content = remember { movableContentOf(content) }
+        val movableContent = remember { movableContentOf(content) }
         when (timestampPosition) {
             TimestampPosition.Overlay ->
                 Box(modifier, contentAlignment = Alignment.Center) {
-                    content {}
+                    movableContent {}
                     TimelineEventTimestampView(
                         event = event,
-                        eventSink = eventSink,
+                        eventSink = timestampEventSink,
                         modifier = Modifier
                             // Outer padding
                             .padding(horizontal = 4.dp, vertical = 4.dp)
@@ -828,13 +881,13 @@ private fun MessageEventBubbleContent(
                         spacing = (-4).dp,
                         overlayOffset = DpOffset(0.dp, -1.dp),
                         shrinkContent = canShrinkContent,
-                        content = { content(this::onContentLayoutChange) },
+                        content = { movableContent(this::onContentLayoutChange) },
                         overlay = {
                             // Use the original layout direction for the timestamp
                             CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
                                 TimelineEventTimestampView(
                                     event = event,
-                                    eventSink = eventSink,
+                                    eventSink = timestampEventSink,
                                     isLayoutDirectionMismatched = originalLayoutDirection != contentDirection,
                                     modifier = Modifier
                                         .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -846,16 +899,16 @@ private fun MessageEventBubbleContent(
             }
             TimestampPosition.Below ->
                 Column(modifier) {
-                    content {}
+                    movableContent {}
                     TimelineEventTimestampView(
                         event = event,
-                        eventSink = eventSink,
+                        eventSink = timestampEventSink,
                         modifier = Modifier
                             .align(Alignment.End)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
-            TimestampPosition.Hidden -> Box(modifier) { content {} }
+            TimestampPosition.Hidden -> Box(modifier) { movableContent {} }
         }
     }
 
@@ -900,7 +953,7 @@ private fun MessageEventBubbleContent(
         val contentWithTimestamp = @Composable {
             WithTimestampLayout(
                 timestampPosition = timestampPosition,
-                eventSink = eventSink,
+                timestampEventSink = eventSink,
                 canShrinkContent = canShrinkContent,
                 modifier = timestampLayoutModifier.semantics(mergeDescendants = false) {
                     isTraversalGroup = true
@@ -926,7 +979,11 @@ private fun MessageEventBubbleContent(
                 // Usually, you'd use traversalIndex for that, but it's not working for some reason
                 isTalkbackActive() -> inReplyToModifier.zIndex(1f)
                 inReplyTo is InReplyToDetails.Error -> inReplyToModifier
-                else -> inReplyToModifier.clickable(onClick = inReplyToClick)
+                else -> inReplyToModifier.clickable(
+                    interactionSource = null,
+                    indication = ripple(focusRingShape = shape),
+                    onClick = inReplyToClick,
+                )
             }
 
             val contentHasError = currentContentValidationState.hasError() || inReplyTo is InReplyToDetails.Error
@@ -991,7 +1048,16 @@ private fun MessageEventBubbleContent(
                 if (shouldHide) TimestampPosition.Hidden else TimestampPosition.Overlay
             }
             is TimelineItemPollContent -> TimestampPosition.Below
-            else -> TimestampPosition.Default
+            is TimelineItemTextBasedContent,
+            is TimelineItemAudioContent,
+            is TimelineItemFileContent,
+            is TimelineItemVoiceContent,
+            is TimelineItemEncryptedContent,
+            is TimelineItemRtcNotificationContent,
+            is TimelineItemStateContent,
+            TimelineItemLegacyCallInviteContent,
+            TimelineItemRedactedContent,
+            TimelineItemUnknownContent -> TimestampPosition.Default
         }
     }
 
@@ -1005,7 +1071,17 @@ private fun MessageEventBubbleContent(
             is TimelineItemAttachmentsContent -> ContentPadding.CaptionedMedia
             is TimelineItemStickerContent,
             is TimelineItemLocationContent -> ContentPadding.Media
-            else -> ContentPadding.Textual
+            is TimelineItemTextBasedContent,
+            is TimelineItemAudioContent,
+            is TimelineItemFileContent,
+            is TimelineItemVoiceContent,
+            is TimelineItemEncryptedContent,
+            is TimelineItemPollContent,
+            is TimelineItemRtcNotificationContent,
+            is TimelineItemStateContent,
+            TimelineItemLegacyCallInviteContent,
+            TimelineItemRedactedContent,
+            TimelineItemUnknownContent -> ContentPadding.Textual
         }
     }
     CommonLayout(

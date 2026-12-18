@@ -9,16 +9,19 @@
 package io.element.android.features.preferences.impl.user.editprofile
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import com.bumble.appyx.core.modality.BuildContext
 import com.bumble.appyx.core.node.Node
 import com.bumble.appyx.core.plugin.Plugin
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
+import fr.gouv.tchap.android.appconfig.TchapConfig
 import io.element.android.annotations.ContributesNode
 import io.element.android.libraries.architecture.NodeInputs
 import io.element.android.libraries.architecture.callback
 import io.element.android.libraries.architecture.inputs
+import io.element.android.libraries.designsystem.utils.OpenUrlInTabView
 import io.element.android.libraries.di.SessionScope
 import io.element.android.libraries.matrix.api.user.MatrixUser
 
@@ -45,9 +48,16 @@ class EditUserProfileNode(
         navigator = this,
     )
 
+    // :tchap: Avatar status generator - Url state consumed by OpenUrlInTabView
+    private val avatarGeneratorUrl = mutableStateOf<String?>(null)
+    // :tchap: end
+
     @Composable
     override fun View(modifier: Modifier) {
         val state = presenter.present()
+        // :tchap: Avatar status generator
+        OpenUrlInTabView(avatarGeneratorUrl)
+        // :tchap: end
         EditUserProfileView(
             state = state,
             onEditProfileSuccess = ::close,
@@ -56,4 +66,10 @@ class EditUserProfileNode(
     }
 
     override fun close() = callback.onDone()
+
+    // :tchap: Avatar status generator - Open avatar generator web tool
+    override fun openAvatarGenerator() {
+        avatarGeneratorUrl.value = TchapConfig.AVATAR_GENERATOR_URL
+    }
+    // :tchap: end
 }

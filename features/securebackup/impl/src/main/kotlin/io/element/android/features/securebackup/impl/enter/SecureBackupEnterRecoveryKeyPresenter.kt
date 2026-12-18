@@ -8,6 +8,7 @@
 
 package io.element.android.features.securebackup.impl.enter
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ import io.element.android.features.logout.api.direct.DirectLogoutEvent
 import io.element.android.features.logout.api.direct.DirectLogoutState
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyUserStory
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyViewState
+import io.element.android.features.securebackup.impl.tools.RecoveryKeyInputTransformation
 import io.element.android.features.securebackup.impl.tools.RecoveryKeyTools
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.Presenter
@@ -43,9 +45,9 @@ class SecureBackupEnterRecoveryKeyPresenter(
         var displayRecoveryKeyFieldContents by rememberSaveable {
             mutableStateOf(false)
         }
-        var recoveryKey by rememberSaveable {
-            mutableStateOf("")
-        }
+        // Note: not using rememberTextFieldState() to avoid saving the recovery key in the saved instance state
+        val recoveryKey = remember { TextFieldState() }
+        val recoveryKeyInputTransformation = remember { RecoveryKeyInputTransformation(recoveryKeyTools) }
         val submitAction: MutableState<AsyncAction<Unit>> = remember {
             mutableStateOf(AsyncAction.Uninitialized)
         }
@@ -59,37 +61,32 @@ class SecureBackupEnterRecoveryKeyPresenter(
                 SecureBackupEnterRecoveryKeyEvent.ClearDialog -> {
                     submitAction.value = AsyncAction.Uninitialized
                 }
-                is SecureBackupEnterRecoveryKeyEvent.OnRecoveryKeyChange -> {
-                    val previousRecoveryKey = recoveryKey
-                    recoveryKey = if (previousRecoveryKey.isEmpty() && recoveryKeyTools.isRecoveryKeyFormatValid(event.recoveryKey)) {
-                        // A Recovery key has been entered, remove the spaces for a better rendering
-                        event.recoveryKey.replace("\\s+".toRegex(), "")
-                    } else {
-                        // Keep the recovery key as entered by the user. May contains spaces.
-                        event.recoveryKey
-                    }
-                }
                 SecureBackupEnterRecoveryKeyEvent.Submit -> {
                     // No need to remove the spaces, the SDK will do it.
-                    coroutineScope.submitRecoveryKey(recoveryKey, submitAction)
+                    coroutineScope.submitRecoveryKey(recoveryKey.text.toString(), submitAction)
                 }
                 is SecureBackupEnterRecoveryKeyEvent.ChangeRecoveryKeyFieldContentsVisibility -> {
                     displayRecoveryKeyFieldContents = event.visible
                 }
                 // :tchap: Verify device with recovery key : add signout topbar button
-                SecureBackupEnterRecoveryKeyEvent.SignOut -> directLogoutState.eventSink(DirectLogoutEvent.Logout(ignoreSdkError = false))
+                SecureBackupEnterRecoveryKeyEvent.SignOut -> directLogoutState.eventSink(
+                    DirectLogoutEvent.Logout(ignoreSdkError = false, skipConfirmation = true)
+                )
                 // :tchap: end
             }
         }
 
+        val recoveryKeyText = recoveryKey.text.toString()
         return SecureBackupEnterRecoveryKeyState(
+            recoveryKey = recoveryKey,
+            recoveryKeyInputTransformation = recoveryKeyInputTransformation,
             recoveryKeyViewState = RecoveryKeyViewState(
                 recoveryKeyUserStory = RecoveryKeyUserStory.Enter,
-                formattedRecoveryKey = recoveryKey,
+                formattedRecoveryKey = recoveryKeyText,
                 displayTextFieldContents = displayRecoveryKeyFieldContents,
                 inProgress = submitAction.value.isLoading(),
             ),
-            isSubmitEnabled = recoveryKey.isNotEmpty() && submitAction.value.isUninitialized(),
+            isSubmitEnabled = recoveryKeyText.isNotEmpty() && submitAction.value.isUninitialized(),
             submitAction = submitAction.value,
             eventSink = ::handleEvent,
             // :tchap: Verify device with recovery key : add signout topbar button

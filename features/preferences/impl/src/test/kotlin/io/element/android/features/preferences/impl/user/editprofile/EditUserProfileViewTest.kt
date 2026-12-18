@@ -87,6 +87,9 @@ class EditUserProfileViewTest : RobolectricTest() {
         val actions = listOf(
             AvatarAction.TakePhoto,
             AvatarAction.ChoosePhoto,
+            // :tchap: Avatar status generator
+            AvatarAction.GenerateStatus,
+            // :tchap: end
             AvatarAction.Remove,
         )
         setEditUserProfileView(
@@ -105,6 +108,32 @@ class EditUserProfileViewTest : RobolectricTest() {
             onNodeWithText(text).assertExists()
         }
     }
+
+    // :tchap: Avatar status generator
+    @Test
+    fun `clicking on generate status emits the expected event`() = runAndroidComposeUiTest {
+        val eventsRecorder = EventsRecorder<EditUserProfileEvent>()
+        val actions = listOf(
+            AvatarAction.TakePhoto,
+            AvatarAction.ChoosePhoto,
+            AvatarAction.GenerateStatus,
+            AvatarAction.Remove,
+        )
+        setEditUserProfileView(
+            aEditUserProfileState(
+                saveAction = AsyncAction.Uninitialized,
+                avatarActions = actions,
+                eventSink = eventsRecorder,
+            ),
+        )
+        val resources = activity!!.resources
+        val contentDescription = resources.getString(CommonStrings.a11y_avatar)
+        onNodeWithContentDescription(contentDescription).performClick()
+        val generateStatusText = resources.getString(AvatarAction.GenerateStatus.titleResId)
+        onNodeWithText(generateStatusText).performClick()
+        eventsRecorder.assertSingle(EditUserProfileEvent.HandleAvatarAction(AvatarAction.GenerateStatus))
+    }
+    // :tchap: end
 
     @Test
     fun `success invokes the expected callback`() = runAndroidComposeUiTest {

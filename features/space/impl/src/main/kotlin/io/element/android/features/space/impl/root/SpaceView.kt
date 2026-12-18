@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -456,7 +457,12 @@ private fun SpaceViewTopBar(
                 avatarData = spaceInfo.getAvatarData(AvatarSize.TimelineRoom),
                 modifier = Modifier
                     .clip(roundedCornerShape)
-                    .clickable(enabled = canAccessSpaceSettings, onClick = onSettingsClick)
+                    .clickable(
+                        interactionSource = null,
+                        indication = ripple(focusRingShape = roundedCornerShape),
+                        enabled = canAccessSpaceSettings,
+                        onClick = onSettingsClick,
+                    )
                     .semantics { heading() }
             )
         },
@@ -645,7 +651,10 @@ private fun SpaceRoom.trailingAction(
                 )
             }
         }
-        else -> null
+        CurrentUserMembership.INVITED,
+        CurrentUserMembership.JOINED,
+        CurrentUserMembership.KNOCKED,
+        CurrentUserMembership.BANNED -> null
     }
 }
 
@@ -662,7 +671,11 @@ private fun SpaceRoom.inviteButtons(
                 )
             }
         }
-        else -> null
+        CurrentUserMembership.JOINED,
+        CurrentUserMembership.LEFT,
+        CurrentUserMembership.KNOCKED,
+        CurrentUserMembership.BANNED,
+        null -> null
     }
 }
 

@@ -42,7 +42,6 @@ import io.element.android.libraries.matrix.api.scanner.ContentScanner
 import io.element.android.libraries.matrix.api.search.MessageSearchService
 import io.element.android.libraries.matrix.api.search.SearchBackfillService
 import io.element.android.libraries.matrix.api.spaces.SpaceService
-import io.element.android.libraries.matrix.api.sync.SlidingSyncVersion
 import io.element.android.libraries.matrix.api.sync.SyncService
 import io.element.android.libraries.matrix.api.user.DisplayedStatus
 import io.element.android.libraries.matrix.api.user.MatrixSearchUserResults
@@ -76,7 +75,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import java.io.File
 import java.util.Optional
-import kotlin.jvm.optionals.getOrNull
 
 class FakeMatrixClient(
     override val sessionId: SessionId = A_SESSION_ID,
@@ -113,10 +111,8 @@ class FakeMatrixClient(
     private val getNotJoinedRoomResult: (RoomIdOrAlias, List<String>) -> Result<NotJoinedRoom> = { _, _ -> lambdaError() },
     private val clearCacheLambda: () -> Unit = { lambdaError() },
     private val userIdServerNameLambda: () -> String = { lambdaError() },
-    private val getUrlLambda: (String) -> Result<ByteArray> = { lambdaError() },
     private val canDeactivateAccountResult: () -> Boolean = { lambdaError() },
     private val deactivateAccountResult: (String, Boolean) -> Result<Unit> = { _, _ -> lambdaError() },
-    private val currentSlidingSyncVersionLambda: () -> Result<SlidingSyncVersion> = { lambdaError() },
     private val ignoreUserResult: (UserId) -> Result<Unit> = { lambdaError() },
     private val canLinkNewDeviceResult: () -> Result<Boolean> = { lambdaError() },
     private val createLinkMobileHandlerResult: () -> Result<LinkMobileHandler> = { lambdaError() },
@@ -128,6 +124,7 @@ class FakeMatrixClient(
     override val ownBeaconInfoUpdates: Flow<BeaconInfoUpdate> = emptyFlow(),
     private val getMaxUploadSizeResult: () -> Result<Long> = { lambdaError() },
     private val getJoinedRoomIdsResult: () -> Result<Set<RoomId>> = { Result.success(emptySet()) },
+    private val hasEncryptedRoomsResult: () -> Result<Boolean> = { Result.success(true) },
     private val getRecentEmojisLambda: () -> Result<List<String>> = { Result.success(emptyList()) },
     private val addRecentEmojiLambda: (String) -> Result<Unit> = { Result.success(Unit) },
     private val getAccountDataLambda: (String) -> Result<String?> = { lambdaError() },
@@ -138,6 +135,7 @@ class FakeMatrixClient(
     override val searchBackfillService: SearchBackfillService = FakeSearchBackfillService(),
     private val getDatabaseSizesLambda: () -> Result<SdkStoreSizes> = { lambdaError() },
     private val resetWellKnownConfigLambda: () -> Result<Unit> = { lambdaError() },
+    private val destroyLambda: () -> Unit = { },
     private val enableAutomaticCallStatusLambda: (Boolean) -> Unit = { },
     override val contentScanner: ContentScanner? = null,
     // :tchap: account-expiration
@@ -145,6 +143,7 @@ class FakeMatrixClient(
     // :tchap: end
     private val isShuttingDownResult: () -> Boolean = { false },
 ) : MatrixClient {
+    override val totalUnreadCountFlow = MutableStateFlow(0L)
     var setDisplayNameCalled: Boolean = false
         private set
     var uploadAvatarCalled: Boolean = false
@@ -204,6 +203,10 @@ class FakeMatrixClient(
 
     override suspend fun getJoinedRoomIds(): Result<Set<RoomId>> {
         return getJoinedRoomIdsResult()
+    }
+
+    override suspend fun hasEncryptedRooms(): Result<Boolean> {
+        return hasEncryptedRoomsResult()
     }
 
     override suspend fun ignoreUser(userId: UserId): Result<Unit> = simulateLongTask {
@@ -372,6 +375,10 @@ class FakeMatrixClient(
         removeAvatarResult = result
     }
 
+    fun givenTotalUnreadCount(value: Long) {
+        totalUnreadCountFlow.value = value
+    }
+
     private val visitedRoomsId: MutableList<RoomId> = mutableListOf()
 
     override suspend fun trackRecentlyVisitedRoom(roomId: RoomId): Result<Unit> {
@@ -407,14 +414,6 @@ class FakeMatrixClient(
 
     override fun userIdServerName(): String {
         return userIdServerNameLambda()
-    }
-
-    override suspend fun getUrl(url: String): Result<ByteArray> {
-        return getUrlLambda(url)
-    }
-
-    override suspend fun currentSlidingSyncVersion(): Result<SlidingSyncVersion> {
-        return currentSlidingSyncVersionLambda()
     }
 
     override suspend fun canReportRoom(): Boolean {
@@ -478,9 +477,12 @@ class FakeMatrixClient(
         return accountExpiredSendEmailLambda()
     }
 
-    override fun homeserverCapabilities(): HomeserverCapabilitiesProvider {
-        return homeserverCapabilitiesProvider
+    override suspend fun destroy() {
+        destroyLambda()
     }
+
+    override val homeserverCapabilities: HomeserverCapabilitiesProvider
+        get() = homeserverCapabilitiesProvider
 
     override fun totalUnreadCount(): Result<Long> {
         return totalUnreadCountResult()

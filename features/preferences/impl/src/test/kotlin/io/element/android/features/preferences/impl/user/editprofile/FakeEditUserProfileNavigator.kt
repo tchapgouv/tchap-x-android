@@ -10,7 +10,14 @@ package io.element.android.features.preferences.impl.user.editprofile
 import io.element.android.tests.testutils.lambda.lambdaError
 
 class FakeEditUserProfileNavigator(
-    val closeLambda: () -> Unit = { lambdaError() }
+    val closeLambda: () -> Unit = { lambdaError() },
+    // :tchap: Avatar status generator
+    val openAvatarGeneratorLambda: () -> Unit = { lambdaError() },
+    // :tchap: end
 ) : EditUserProfileNavigator {
     override fun close() = closeLambda()
+
+    // :tchap: Avatar status generator
+    override fun openAvatarGenerator() = openAvatarGeneratorLambda()
+    // :tchap: end
 }

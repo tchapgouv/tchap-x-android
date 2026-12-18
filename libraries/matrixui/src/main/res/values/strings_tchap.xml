@@ -25,4 +25,6 @@
 <resources>
     <!-- tchap discussion -->
     <string name="tchap_contact_external">External guest</string>
+    <!-- tchap edit profile -->
+    <string name="tchap_screen_edit_profile_generate_status">Generate a status</string>
 </resources>

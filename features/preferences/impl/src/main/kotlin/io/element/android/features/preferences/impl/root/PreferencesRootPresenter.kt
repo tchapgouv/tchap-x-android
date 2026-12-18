@@ -32,9 +32,10 @@ import io.element.android.libraries.featureflag.api.FeatureFlags
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.MatrixClientProvider
 import io.element.android.libraries.matrix.api.core.SessionId
-import io.element.android.libraries.matrix.api.totalUnreadCountFlow
 import io.element.android.libraries.matrix.api.user.toMatrixUser
+import io.element.android.libraries.matrix.ui.components.switchaccount.OtherAccount
 import io.element.android.libraries.preferences.api.store.AppPreferencesStore
+import io.element.android.libraries.preferences.api.store.MessageTextSize
 import io.element.android.libraries.sessionstorage.api.SessionData
 import io.element.android.libraries.sessionstorage.api.SessionStore
 import io.element.android.services.analytics.api.AnalyticsService
@@ -94,6 +95,10 @@ class PreferencesRootPresenter(
         val theme = remember(isBlackThemeAllowed) {
             appPreferencesStore.getThemeFlow().mapToTheme(isBlackThemeAllowed)
         }.collectAsState(initial = Theme.System)
+
+        val messageTextSize by remember {
+            appPreferencesStore.getMessageTextSizeFlow()
+        }.collectAsState(initial = MessageTextSize.DEFAULT)
 
         val otherSessions by remember {
             sessionStore.sessionsFlow()
@@ -161,6 +166,7 @@ class PreferencesRootPresenter(
             userStatusState = userStatusState,
             preferencesAccountState = preferencesAccountState,
             theme = themeOption,
+            messageTextSize = messageTextSize,
             availableThemeOptions = availableThemeOptions,
             version = remember { versionFormatter.get() },
             isMultiAccountEnabled = isMultiAccountEnabled,
@@ -185,11 +191,11 @@ class PreferencesRootPresenter(
             emit(OtherAccount(user = user, unreadCount = 0))
         } else {
             emitAll(
-                combine(client.userProfile, client.totalUnreadCountFlow()) { profile, unreadCount ->
+                combine(client.userProfile, client.totalUnreadCountFlow) { profile, unreadCount ->
                     // Don't use userProfile directly so we don't lose avatarThumbnail
                     OtherAccount(
                         user = user.copy(displayedStatus = profile.displayedStatus, rawStatus = profile.rawStatus),
-                        unreadCount = unreadCount,
+                        unreadCount = unreadCount.toInt(),
                     )
                 }
             )

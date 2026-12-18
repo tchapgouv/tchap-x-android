@@ -110,7 +110,7 @@ fun EditUserProfileView(
                 val size = AvatarSize.EditProfileDetails
                 val type = AvatarType.User
                 AvatarPickerState.Selected(
-                    avatarData = AvatarData(id = state.userId.value, name = state.displayName, size = size, url = state.userAvatarUrl),
+                    avatarData = AvatarData(id = state.userId.value, name = state.displayName.text.toString(), size = size, url = state.userAvatarUrl),
                     type = type
                 )
             }
@@ -131,18 +131,17 @@ fun EditUserProfileView(
                     textAlign = TextAlign.Center,
                 )
             }
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 //            TextField(
 //                label = stringResource(R.string.screen_edit_profile_display_name),
-//                value = state.displayName,
+//                state = state.displayName,
 //                placeholder = stringResource(CommonStrings.common_room_name_placeholder),
-//                singleLine = true,
+//                lineLimits = TextFieldLineLimits.SingleLine,
 //                enabled = state.canChangeDisplayName,
-//                onValueChange = { state.eventSink(EditUserProfileEvent.UpdateDisplayName(it)) },
 //            )
             Text(
                 modifier = Modifier.fillMaxWidth(),
-                text = state.displayName,
+                text = state.displayName.text.toString(),
                 style = ElementTheme.typography.fontBodyLgRegular,
                 textAlign = TextAlign.Center,
             )

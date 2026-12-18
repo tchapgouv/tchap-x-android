@@ -30,6 +30,7 @@ import io.element.android.libraries.matrix.api.oauth.AccountManagementAction
 import io.element.android.libraries.matrix.api.paths.SessionPaths
 import io.element.android.libraries.matrix.api.pusher.PushersService
 import io.element.android.libraries.matrix.api.room.BaseRoom
+import io.element.android.libraries.matrix.api.room.CurrentUserMembership
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.NotJoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomInfo
@@ -42,7 +43,6 @@ import io.element.android.libraries.matrix.api.scanner.ContentScanner
 import io.element.android.libraries.matrix.api.search.MessageSearchService
 import io.element.android.libraries.matrix.api.search.SearchBackfillService
 import io.element.android.libraries.matrix.api.spaces.SpaceService
-import io.element.android.libraries.matrix.api.sync.SlidingSyncVersion
 import io.element.android.libraries.matrix.api.sync.SyncService
 import io.element.android.libraries.matrix.api.timeline.Timeline
 import io.element.android.libraries.matrix.api.user.MatrixSearchUserResults
@@ -51,15 +51,9 @@ import io.element.android.libraries.matrix.api.user.UserStatus
 import io.element.android.libraries.matrix.api.verification.SessionVerificationService
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import java.util.Optional
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Entry point for everything scoped to a single logged in session: the sub-services, room access, and account level operations.
@@ -67,7 +61,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * One instance exists per session, created on login or session restore and torn down by [logout], [clearCache] or account deactivation.
  * Suspending members here report failures through a [Result] instead of throwing, and run their work off the main thread.
  */
-interface MatrixClient : ClientUrlContentFetcher {
+interface MatrixClient {
     /** Identifier of the logged in user; a [SessionId] and a [UserId] are the same value. */
     val sessionId: SessionId
 
@@ -76,6 +70,16 @@ interface MatrixClient : ClientUrlContentFetcher {
 
     /** Directories holding this session's databases, caches and downloaded media. */
     val sessionPaths: SessionPaths
+
+    /**
+     * The domain of the public server for this homeserver.
+     */
+    val server: String?
+
+    /**
+     * The URL of the actual Matrix homeserver.
+     */
+    val homeserverUrl: String
 
     /**
      * Display name and avatar of the logged in user.
@@ -143,6 +147,11 @@ interface MatrixClient : ClientUrlContentFetcher {
     /** Backfills messages from the homeserver for searching for messages in a room. */
     val searchBackfillService: SearchBackfillService
 
+    /**
+     * Returns a flow of the total number of unread notifications across all rooms, as currently known by the client.
+     */
+    val totalUnreadCountFlow: StateFlow<Long>
+
     /** Whether the session is in the process of shutting down, either because it is being logged out or its cache is being cleared. */
     val isShuttingDown: Boolean
 
@@ -177,6 +186,12 @@ interface MatrixClient : ClientUrlContentFetcher {
      * Invited, knocked and left rooms are excluded.
      */
     suspend fun getJoinedRoomIds(): Result<Set<RoomId>>
+
+    /**
+     * Whether the user has joined at least one encrypted room, spaces excluded.
+     * The homeserver is asked when no encrypted room is known locally, so this fails if it doesn't answer in time.
+     */
+    suspend fun hasEncryptedRooms(): Result<Boolean>
 
     /**
      * Adds [userId] to the ignore list of the account, which hides their events and makes [ignoredUsersFlow] emit.
@@ -406,11 +421,6 @@ interface MatrixClient : ClientUrlContentFetcher {
      */
     suspend fun getRoomPreview(roomIdOrAlias: RoomIdOrAlias, serverNames: List<String>): Result<NotJoinedRoom>
 
-    /**
-     * Returns the currently used sliding sync version.
-     */
-    suspend fun currentSlidingSyncVersion(): Result<SlidingSyncVersion>
-
     /** Whether this account can be deactivated from the app, which depends on the authentication method used by the homeserver. */
     fun canDeactivateAccount(): Boolean
 
@@ -514,8 +524,16 @@ interface MatrixClient : ClientUrlContentFetcher {
      */
     suspend fun accountExpiredSendEmail(): Result<Unit>
 
-    /** Returns a provider for the capabilities the homeserver advertises, such as whether the display name can be changed. */
-    fun homeserverCapabilities(): HomeserverCapabilitiesProvider
+    /**
+     * Release all the resources of the client. The client must not be used afterwards.
+     */
+    suspend fun destroy()
+
+    /**
+     * Provider for the capabilities the homeserver advertises, such as whether the display name can be changed.
+     * It is owned by the client, which releases it when the session is destroyed.
+     */
+    val homeserverCapabilities: HomeserverCapabilitiesProvider
 
     /**
      * Returns the total number of unread notifications across all rooms, as currently known by the client.
@@ -536,16 +554,9 @@ fun MatrixClient.roomAliasFromName(name: String): RoomAlias? {
 }
 
 /**
- * Returns a flow of the total number of unread notifications across all rooms.
- * The first value is emitted immediately, then the value is refreshed on each sync heartbeat.
- * In case of error, 0 is emitted.
+ * Returns true if the current user has joined the room with the given [roomId].
+ * Note that this is based on the local data, which may be outdated if the client has not synced recently.
  */
-@OptIn(FlowPreview::class)
-fun MatrixClient.totalUnreadCountFlow(): Flow<Int> {
-    return syncService.heartBeat
-        // Delay the heartbeat so the SDK has time to update the unread count before we read it.
-        .debounce(100.milliseconds)
-        .onStart { emit(Unit) }
-        .map { totalUnreadCount().getOrDefault(0).toInt() }
-        .distinctUntilChanged()
+suspend fun MatrixClient.hasJoined(roomId: RoomId): Boolean {
+    return getRoomInfo(roomId).getOrNull()?.currentUserMembership == CurrentUserMembership.JOINED
 }
