@@ -1,3 +1,26 @@
+Changements dans Tchap Android v26.12.0
+=======================================
+
+<!-- Release notes generated using configuration in .github/release.yml at v26.12.0 -->
+
+## Qu'est-ce qui a changé ?
+### ✨ Nouveautés
+* Activation de UnifiedPush sur les builds F-droid by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/311
+* Ajout du lien vers le générateur de statuts d'avatar by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/317
+### 🙌 Améliorations
+* Ajout des nouveaux HomeServeurs Inter2 & Edu2 by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/312
+### 🗣 Textes & Traductions
+* Message d'infos pour la recherche de messages by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/316
+### Autres
+* Merge Element X v26.11.1 by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/313
+* Merge Element X v26.12.0 by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/320
+* Merge Element X v26.12.1 by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/323
+* Merge Element X v26.12.2 by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/324
+* Merge Element X v26.12.3 by @raphael-chevallier in https://github.com/tchapgouv/tchap-x-android/pull/325
+
+
+**Full Changelog**: https://github.com/tchapgouv/tchap-x-android/compare/v26.11.0...v26.12.0
+
 Changements dans Tchap Android v26.11.0
 =======================================
 
