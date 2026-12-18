@@ -78,10 +78,10 @@ jobs:
 
             // :tchap: Disable PR checks for translations in Tchap
             // Translations come from Localazy. Members and collaborators (including the bot syncing the translations) are trusted.
-//             if (!["MEMBER", "COLLABORATOR"].includes(pr.author_association) && paths.some(path => path.endsWith("translations.xml"))) {
-//               failures.push("Changes to translated strings detected. Please make these through Localazy. " +
-//                 "Please read more about translations management [in the doc](https://github.com/element-hq/element-x-android/blob/develop/CONTRIBUTING.md#strings).");
-//             }
+            // if (!["MEMBER", "COLLABORATOR"].includes(pr.author_association) && paths.some(path => path.endsWith("translations.xml"))) {
+            //   failures.push("Changes to translated strings detected. Please make these through Localazy. " +
+            //     "Please read more about translations management [in the doc](https://github.com/element-hq/element-x-android/blob/develop/CONTRIBUTING.md#strings).");
+            // }
             // :tchap: end
 
             warnings.forEach(warning => core.warning(warning));
