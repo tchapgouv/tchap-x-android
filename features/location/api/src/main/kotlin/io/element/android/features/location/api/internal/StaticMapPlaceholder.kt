@@ -46,7 +46,10 @@ internal fun StaticMapPlaceholder(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(width = width, height = height)
-            .clickable(enabled = canReload, onClick = onLoadMapClick)
+            // :tchap: Map snapshot rendering - Do not intercept clicks when reload is disabled
+            // .clickable(enabled = canReload, onClick = onLoadMapClick)
+            .then(if (canReload) Modifier.clickable(onClick = onLoadMapClick) else Modifier)
+            // :tchap: end
     ) {
         Image(
             painter = painter,
