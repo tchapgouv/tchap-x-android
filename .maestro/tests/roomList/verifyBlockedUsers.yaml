@@ -1,0 +1,38 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Verify blocked member appears in Settings > Modération & sécurité > Membres bloqués, then unblock and confirm section disappears
+- tapOn:
+    id: "home_screen-settings"
+- extendedWaitUntil:
+    visible: "Modération & sécurité"
+    timeout: 10000
+- tapOn: "Modération & sécurité"
+- scrollUntilVisible:
+    element: "Membres bloqués"
+    direction: DOWN
+- assertVisible: "Membres bloqués"
+- assertVisible: "1"
+- tapOn: "Membres bloqués"
+- assertVisible: "Membres bloqués"
+- extendedWaitUntil:
+    visible: "INVITÉ EXTERNE"
+    timeout: 10000
+- takeScreenshot: build/maestro/360-BlockedUsers
+
+## Unblock the member and verify the list becomes empty
+- tapOn:
+    text: "INVITÉ EXTERNE"
+    index: 0
+- assertVisible: "Débloquer le membre"
+- assertVisible: "Débloquer"
+- tapOn: "Débloquer"
+- extendedWaitUntil:
+    notVisible: "INVITÉ EXTERNE"
+    timeout: 10000
+- back
+- assertNotVisible: "Membres bloqués"
+
+## Back to Home
+- back
+- back
+- runFlow: ../assertions/assertHomeDisplayed.yaml

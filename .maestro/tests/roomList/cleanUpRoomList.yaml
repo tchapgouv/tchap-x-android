@@ -7,9 +7,9 @@ appId: ${MAESTRO_APP_ID}
 - repeat:
     times: 5
     while:
-      visible: 'aRoomName'
+      visible: 'aRoomName.*'
     commands:
-      - longPressOn: "aRoomName"
+      - longPressOn: "aRoomName.*"
       - tapOn:
           text: "Quitter le salon"
           index: 0

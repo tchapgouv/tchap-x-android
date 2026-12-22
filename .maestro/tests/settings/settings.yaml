@@ -29,12 +29,29 @@ appId: ${MAESTRO_APP_ID}
     text: "Notifications"
 - assertVisible: "Activer les notifications du compte (tous les appareils)"
 - assertVisible: "Activer les notifications sur cet appareil"
+- assertVisible: "Discussions de groupe"
+- tapOn: "Discussions de groupe"
+- assertVisible: "Discussions de groupe"
+- assertVisible: "Tous les messages"
+- assertVisible: "Mentions et mots clés uniquement"
+- back
+- assertVisible: "Discussions directes"
+- tapOn: "Discussions directes"
+- assertVisible: "Discussions directes"
+- assertVisible: "Tous les messages"
+- assertVisible: "Mentions et mots clés uniquement"
+- back
 - back
 
 - tapOn:
     text: "Chiffrement"
 - assertVisible: "Sauvegarde automatique des messages"
 - assertVisible: "Autoriser la sauvegarde automatique des messages"
+- tapOn:
+    text: "Autoriser la sauvegarde automatique des messages"
+- assertVisible: "Êtes-vous certain de vouloir désactiver la sauvegarde.*"
+- assertVisible: "Désactiver la sauvegarde"
+- back
 - tapOn:
     text: "Changer le code de vérification"
 - assertVisible: "Sauvegarder le code"
@@ -50,6 +67,25 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Invitations"
 - assertVisible: "Masquer les avatars des salons dans les invitations"
 - assertVisible: "Afficher les médias dans les discussions."
+# Clean up leftover blocked member in case a previous run failed before unblocking
+- scroll
+- runFlow:
+    when:
+      visible: "Membres bloqués"
+    commands:
+      - tapOn: "Membres bloqués"
+      - repeat:
+          times: 5
+          while:
+            visible: "INVITÉ EXTERNE"
+          commands:
+            - tapOn:
+                text: "INVITÉ EXTERNE"
+                index: 0
+            - tapOn: "Débloquer"
+            - waitForAnimationToEnd
+      - back
+- assertNotVisible: "Membres bloqués"
 - back
 
 - tapOn:
@@ -65,17 +101,41 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Contactez-moi"
 - assertVisible: "Envoyer les paramètres de notification"
 - assertVisible: "Envoyer"
+- tapOn: "Afficher les journaux"
+- waitForAnimationToEnd
 - back
+- back
+
+- runFlow:
+    when:
+      visible: "Supprimer le compte"
+    commands:
+      - tapOn: "Supprimer le compte"
+      - assertVisible: "Supprimer le compte"
+      - assertVisible: "Supprimer tous mes messages"
+      - back
 
 ## App settings section
 - assertVisible: "Paramètres de l’application"
 
 - assertVisible: "Apparence"
+- tapOn: "Apparence"
+- assertVisible: "Système"
+- assertVisible: "Clair"
+- assertVisible: "Sombre"
+- assertVisible: "Noir"
+- back
 
 - scrollUntilVisible:
     direction: DOWN
     element:
       text: "Taille du texte des messages"
+- tapOn:
+    text: "Taille du texte des messages"
+- assertVisible: "Taille du texte des messages"
+- assertVisible: "Ajuster la taille"
+- assertVisible: "La taille du texte par défaut est .*"
+- back
 
 
 - scrollUntilVisible:
@@ -150,12 +210,22 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Conditions Générales d'Utilisation"
 - assertVisible: "Politique de confidentialité"
 - assertVisible: "Licences open source"
+- tapOn:
+    text: "Licences open source"
+- extendedWaitUntil:
+    visible: "Licences open source"
+    timeout: 10000
+- back
 - back
 
 - scrollUntilVisible:
     direction: DOWN
     element:
       text: "Version : .*"
+- assertVisible: "Options pour les développeurs"
+- tapOn: "Options pour les développeurs"
+- assertVisible: "Options pour les développeurs"
+- back
 
 - back
 - runFlow: ../assertions/assertHomeDisplayed.yaml

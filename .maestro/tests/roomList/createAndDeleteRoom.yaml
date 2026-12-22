@@ -71,8 +71,10 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "2 Invité(e)s"
 - assertVisible: "1 Membre"
 - tapOn: "Retour"
-- scroll
-- scroll
+- runFlow: roomAdminDetails.yaml
+- scrollUntilVisible:
+    element: "Quitter le salon"
+    direction: DOWN
 - tapOn: "Quitter le salon"
 - tapOn: "Quitter"
 - runFlow:

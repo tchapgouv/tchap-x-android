@@ -11,6 +11,9 @@ appId: ${MAESTRO_APP_ID}
 - runFlow: messages/picture.yaml
 - runFlow: messages/gallery.yaml
 - runFlow: messages/verifyMessages.yaml
+- runFlow: messages/timelineMenusAndSheets.yaml
+- runFlow: messages/threadsAndPinned.yaml
+- runFlow: roomContentDetails.yaml
 
 # Restore once the call flow is fixed
 #- runFlow: call/call.yaml

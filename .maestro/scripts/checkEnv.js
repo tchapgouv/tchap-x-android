@@ -10,3 +10,5 @@ if (MAESTRO_ROOM_NAME == null) throw "Fatal: missing env variable MAESTRO_ROOM_N
 if (MAESTRO_INVITEE1_MXID == null) throw "Fatal: missing env variable MAESTRO_INVITEE1_MXID"
 if (MAESTRO_INVITEE2_MXID == null) throw "Fatal: missing env variable MAESTRO_INVITEE2_MXID"
 if (MAESTRO_TOTP_SECRET == null) throw "Fatal: missing env variable MAESTRO_TOTP_SECRET"
+if (MAESTRO_SPACE_NAME == null) throw "Fatal: missing env variable MAESTRO_SPACE_NAME"
+if (MAESTRO_SPACE_DESCRIPTION == null) throw "Fatal: missing env variable MAESTRO_SPACE_DESCRIPTION"

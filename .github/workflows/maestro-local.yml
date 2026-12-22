@@ -113,6 +113,8 @@ jobs:
           MAESTRO_INVITEE1_MXID: ${{ secrets.MAESTRO_INVITEE1_MXID }}
           MAESTRO_INVITEE2_MXID: ${{ secrets.MAESTRO_INVITEE2_MXID }}
           MAESTRO_TOTP_SECRET: ${{ secrets.MAESTRO_TOTP_SECRET }}
+          MAESTRO_SPACE_NAME: ${{ secrets.MAESTRO_SPACE_NAME }}
+          MAESTRO_SPACE_DESCRIPTION: ${{ secrets.MAESTRO_SPACE_DESCRIPTION }}
           MAESTRO_APP_ID: fr.gouv.tchap.android.x.dev.debug
           MAESTRO_APP_NAME: "Tchap dev dbg"
           # :tchap: end

@@ -22,7 +22,27 @@ appId: ${MAESTRO_APP_ID}
       - tapOn: "Envoyer l’invitation"
 - takeScreenshot: build/maestro/330-createAndDeleteDM
 - tapOn: "CHIFFRÉ"
-- scroll
+- scrollUntilVisible:
+    element: "Profil"
+    direction: DOWN
+- assertVisible: "Profil"
+- tapOn: "Profil"
+- waitForAnimationToEnd
+- takeScreenshot: build/maestro/331-DMUserProfile
+- scrollUntilVisible:
+    element: "Bloquer le membre"
+    direction: DOWN
+- assertVisible: "Bloquer le membre"
+- tapOn: "Bloquer le membre"
+- assertVisible: "Bloquer"
+- tapOn: "Bloquer"
+- extendedWaitUntil:
+    visible: "Débloquer le membre"
+    timeout: 10000
+- back
+- scrollUntilVisible:
+    element: "Quitter le salon"
+    direction: DOWN
 - tapOn: "Quitter le salon"
 - tapOn: "Quitter"
 - runFlow:

@@ -1,0 +1,87 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Verify admin Room Details screens & menus on temporary room "aRoomName" (edit, roles, security, link access, member moderation)
+## Top bar overflow menu -> Edit room details
+- tapOn: "Menu membre"
+- assertVisible: "Modifier"
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: "Modifier les détails"
+    timeout: 10000
+- assertVisible: "Nom"
+- assertVisible: "Enregistrer"
+- takeScreenshot: build/maestro/321-RoomDetailsEdit
+- tapOn: "aRoomName"
+- eraseText: 20
+- inputText: "aRoomNameEdited"
+- hideKeyboard
+- tapOn: "Enregistrer"
+- extendedWaitUntil:
+    visible: "aRoomNameEdited"
+    timeout: 15000
+
+## Roles & permissions + sub-screens
+- scrollUntilVisible:
+    element: "Rôles & autorisations"
+    direction: DOWN
+- tapOn: "Rôles & autorisations"
+- extendedWaitUntil:
+    visible: "Rôles & autorisations"
+    timeout: 10000
+- assertVisible: "Administrateurs.*"
+- assertVisible: "Modérateurs"
+- assertVisible: "Autorisations"
+- assertVisible: "Réinitialisation des autorisations"
+- takeScreenshot: build/maestro/322-RolesAndPermissions
+- tapOn: "Administrateurs.*"
+- assertVisible: "Modifier les administrateurs|Choisir les propriétaires"
+- back
+- tapOn: "Autorisations"
+- assertVisible: "Modifier les détails"
+- assertVisible: "Messages et contenus"
+- assertVisible: "Gérer les membres"
+- back
+- back
+
+## Tchap room access via link dialog (cancel without enabling)
+- scrollUntilVisible:
+    element: "Accès par lien"
+    direction: DOWN
+- assertVisible: "Accès par lien"
+- tapOn: "Accès par lien"
+- assertVisible: "Activer l'accès au salon par lien"
+- tapOn: "Annuler"
+
+## Security & privacy ("Accès à l'historique")
+- scrollUntilVisible:
+    element: "Accès à l'historique"
+    direction: DOWN
+- tapOn: "Accès à l'historique"
+- extendedWaitUntil:
+    visible: "Qui peux lire l’historique"
+    timeout: 10000
+- assertVisible: "Membres (historique complet)"
+- assertVisible: "Seulement les membres, depuis leur invitation"
+- takeScreenshot: build/maestro/323-RoomSecurityAndPrivacy
+- back
+
+## Member moderation bottom sheet & user profile
+- scrollUntilVisible:
+    element: "Membres"
+    direction: UP
+- tapOn: "Membres"
+- extendedWaitUntil:
+    visible: "INVITÉ EXTERNE"
+    timeout: 10000
+- tapOn:
+    text: "INVITÉ EXTERNE"
+    index: 0
+- assertVisible: "Voir le profil"
+- takeScreenshot: build/maestro/324-RoomMemberModeration
+- tapOn: "Voir le profil"
+- waitForAnimationToEnd
+- takeScreenshot: build/maestro/325-RoomMemberProfile
+# Back from member profile -> moderation sheet -> members list -> room details
+- back
+- back
+- back

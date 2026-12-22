@@ -35,7 +35,7 @@ adb shell settings put secure show_ime_with_hard_keyboard 1
 if [ -n "$MAESTRO_APP_ID" ]; then
   adb shell cmd locale set-app-locales "$MAESTRO_APP_ID" --locales fr-FR
 fi
-for var in MAESTRO_APP_ID MAESTRO_APP_NAME MAESTRO_USERNAME MAESTRO_PASSWORD MAESTRO_RECOVERY_KEY MAESTRO_ROOM_NAME MAESTRO_INVITEE1_MXID MAESTRO_INVITEE2_MXID MAESTRO_TOTP_SECRET; do
+for var in MAESTRO_APP_ID MAESTRO_APP_NAME MAESTRO_USERNAME MAESTRO_PASSWORD MAESTRO_RECOVERY_KEY MAESTRO_ROOM_NAME MAESTRO_INVITEE1_MXID MAESTRO_INVITEE2_MXID MAESTRO_TOTP_SECRET MAESTRO_SPACE_NAME MAESTRO_SPACE_DESCRIPTION; do
   if [ -z "$(printenv "$var" || true)" ]; then
     echo "WARNING: Environment variable $var is empty or unset (check GitHub Repository Secrets)."
   fi

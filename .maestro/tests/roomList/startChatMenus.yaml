@@ -1,0 +1,29 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Verify all screens and bottom sheets accessible from "Créer un salon" (StartChatView)
+- tapOn: "Créer un salon"
+- assertVisible: "Nouveau salon"
+- assertVisible: "Annuaire des salons"
+- assertVisible: "Inviter à rejoindre ${MAESTRO_APP_NAME}"
+- assertVisible: "Saisir une adresse de salon"
+- takeScreenshot: build/maestro/340-StartChat
+
+## Room directory screen
+- tapOn: "Annuaire des salons"
+- extendedWaitUntil:
+    visible: "Annuaire des salons"
+    timeout: 10000
+- takeScreenshot: build/maestro/341-RoomDirectory
+- back
+
+## Join room by address bottom sheet
+- tapOn: "Saisir une adresse de salon"
+- assertVisible: "Adresse du salon…"
+- assertVisible: "Continuer"
+- takeScreenshot: build/maestro/342-JoinRoomByAddress
+- hideKeyboard
+- back
+
+## Back to Home
+- back
+- runFlow: ../assertions/assertHomeDisplayed.yaml

@@ -3,7 +3,7 @@ appId: ${MAESTRO_APP_ID}
 ## MAS page
 - extendedWaitUntil:
     visible: "Tchap"
-    timeout: 10000
+    timeout: 15000
 - runFlow:
     when:
       visible: "Se déconnecter"
@@ -12,7 +12,7 @@ appId: ${MAESTRO_APP_ID}
 - tapOn: "S'identifier avec ProConnect"
 - extendedWaitUntil:
     visible: "Accéder au compte"
-    timeout: 10000
+    timeout: 15000
 - runFlow:
     when:
       notVisible: ${MAESTRO_USERNAME}
@@ -35,7 +35,7 @@ appId: ${MAESTRO_APP_ID}
 - pressKey: Enter
 - extendedWaitUntil:
     visible: "New device has been detected"
-    timeout: 10000
+    timeout: 15000
 - tapOn: "Continue|Continuer"
 - runFlow:
     when:

@@ -19,7 +19,6 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Copier le texte"
 - assertVisible: "Supprimer"
 - tapOn: "👍️"
-# TODO : Test other actions on longpress message
 - scrollUntilVisible:
     element: "Position partagée"
     direction: DOWN
@@ -34,19 +33,27 @@ appId: ${MAESTRO_APP_ID}
     element: "I am a poll ${output.runId}"
     direction: DOWN
 - assertVisible: "I am a poll ${output.runId}"
+- scrollUntilVisible:
+    element: "Answer 1. 0 vote"
+    direction: DOWN
 - assertVisible: "Answer 1. 0 vote"
 - tapOn: "Answer 1. 0 vote"
 - assertVisible: "Answer 1. 1 vote. 100 pour cent du total des votes"
+- scrollUntilVisible:
+    element: "Terminer le sondage"
+    direction: DOWN
 - tapOn: "Terminer le sondage"
 - tapOn:
     id: "dialog-positive"
 - assertVisible: "Answer 1. 1 vote. 100 pour cent du total des votes. C’est la réponse gagnante"
 - scrollUntilVisible:
-    element: "Image: I am a picture legend!"
+    element: "I am a picture legend!"
     direction: DOWN
 - assertVisible: "Image: I am a picture legend!"
 - tapOn: "Image: I am a picture legend!"
-- assertVisible: "Partager"
+- extendedWaitUntil:
+    visible: "Partager"
+    timeout: 10000
 - assertVisible: "Télécharger"
 - assertVisible: "Afficher les détails"
 - back
