@@ -2,15 +2,18 @@
 
 # 0. Parsing des arguments
 FROM_ARG=""
+RUN_ID_ARG=""
 WITH_TEST_LOGIN_FROM_CLASSIC=0
 
 usage() {
-    echo "Usage: $0 [--from <étape>] [--with-test-login-from-classic]"
+    echo "Usage: $0 [--from <étape>] [--run-id <timestamp>] [--with-test-login-from-classic]"
     echo ""
     echo "Options :"
     echo "  -f, --from <étape>              Reprend les tests à partir de l'étape indiquée (numéro ou nom),"
     echo "                                  sans redémarrer l'émulateur s'il tourne déjà ni effacer les données de l'app."
     echo "                                  Supporte aussi la notation pointée pour de futures sous-étapes (ex: 4.2)."
+    echo "  --run-id <timestamp>            Réutilise le timestamp (runId) fourni sur les messages"
+    echo "                                  au lieu d'en générer un nouveau (utile pour reprendre un test)."
     echo "  --with-test-login-from-classic  Active les étapes optionnelles 6 (relogin) et 7 (logout2)."
     echo "  -h, --help                      Affiche cette aide."
     echo ""
@@ -38,6 +41,20 @@ while [ $# -gt 0 ]; do
             ;;
         --from=*)
             FROM_ARG="${1#*=}"
+            shift
+            ;;
+        --run-id)
+            if [ -z "${2:-}" ]; then
+                echo "❌ ERREUR : L'option $1 attend un argument."
+                echo ""
+                usage
+                exit 1
+            fi
+            RUN_ID_ARG="$2"
+            shift 2
+            ;;
+        --run-id=*)
+            RUN_ID_ARG="${1#*=}"
             shift
             ;;
         --with-test-login-from-classic)
@@ -249,6 +266,12 @@ MAESTRO_ARGS=(
 
 if [ "$WITH_TEST_LOGIN_FROM_CLASSIC" -eq 1 ]; then
     MAESTRO_ARGS+=(-e MAESTRO_TEST_LOGIN_FROM_CLASSIC="true")
+fi
+
+EFFECTIVE_RUN_ID="${RUN_ID_ARG:-${MAESTRO_RUN_ID:-}}"
+if [ -n "$EFFECTIVE_RUN_ID" ]; then
+    echo "🏷️ Utilisation du runId fourni : $EFFECTIVE_RUN_ID"
+    MAESTRO_ARGS+=(-e MAESTRO_RUN_ID="$EFFECTIVE_RUN_ID")
 fi
 
 if [ "$IS_RESUME" -eq 1 ]; then

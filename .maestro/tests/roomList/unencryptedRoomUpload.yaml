@@ -1,0 +1,67 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Create a temporary private unencrypted room, verify NotEncryptedBadge in the composer and the unencrypted media upload warning banner, then leave the room cleanly.
+- tapOn: "Créer un salon"
+- tapOn: "Nouveau salon"
+- tapOn: "Ajouter un nom…"
+- inputText: "aUnencryptedRoom"
+- hideKeyboard
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "^Salon privé$"
+- tapOn: "^Salon privé$"
+- tapOn: "Créer"
+
+- extendedWaitUntil:
+    visible: "Inviter des membres"
+    timeout: 30000
+- tapOn: "Passer"
+
+## Verify NotEncryptedBadge and unencrypted composer placeholder in timeline
+- extendedWaitUntil:
+    visible: "Non chiffré"
+    timeout: 15000
+- assertVisible: "Message…"
+- takeScreenshot: build/maestro/360-UnencryptedRoomTimeline
+
+## Open media attachment preview to verify Tchap unencrypted upload warning banner
+- tapOn: "Ajouter une pièce jointe"
+- tapOn: "Galerie Photo et Vidéo"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: "Photo prise le .*|Photo taken on .*"
+          timeout: 10000
+      - tapOn:
+          text: "Photo prise le .*|Photo taken on .*"
+          index: 0
+- tapOn: "OK|Add.*|Done"
+- extendedWaitUntil:
+    visible: "Salon non chiffré. N'y partagez pas d'informations personnelles."
+    timeout: 15000
+- takeScreenshot: build/maestro/361-UnencryptedUploadWarning
+# Cancel upload without sending
+- back
+- extendedWaitUntil:
+    visible: "Non chiffré"
+    timeout: 10000
+
+## Clean up: leave the temporary unencrypted room
+- tapOn: "aUnencryptedRoom"
+- extendedWaitUntil:
+    visible: "Non chiffré"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Quitter le salon"
+    direction: DOWN
+- tapOn: "Quitter le salon"
+- tapOn: "Quitter"
+- runFlow:
+    when:
+      visible: "Vous avez besoin d’une invitation pour pouvoir rejoindre"
+    commands:
+      - tapOn: "Retour"
+- runFlow: ../assertions/assertHomeDisplayed.yaml

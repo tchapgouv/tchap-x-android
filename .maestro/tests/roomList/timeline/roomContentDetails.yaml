@@ -51,6 +51,12 @@ appId: ${MAESTRO_APP_ID}
     timeout: 10000
 - assertVisible: "Paramètre par défaut"
 - takeScreenshot: build/maestro/563-RoomNotifications
+- tapOn: "Autoriser les paramètres personnalisés"
+- extendedWaitUntil:
+    visible: "Les messages avec mentions et mots clés uniquement"
+    timeout: 10000
+- tapOn: "Les messages avec mentions et mots clés uniquement"
+- waitForAnimationToEnd
 - back
 
 ## Report room

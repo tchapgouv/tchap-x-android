@@ -31,7 +31,7 @@ appId: ${MAESTRO_APP_ID}
             - tapOn:
                 text: "Photo prise le .*|Photo taken on .*"
                 index: 0
-- tapOn: "OK|Add.*"
+- tapOn: "OK|Add.*|Done"
 - tapOn: "Légende facultative…"
 - inputText: "I am a gallery legend!"
 - tapOn: "Envoyer un message"

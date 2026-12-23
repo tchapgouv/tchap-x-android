@@ -5,10 +5,12 @@ appId: ${MAESTRO_APP_ID}
 - runFlow: searchRoomList.yaml
 - runFlow: spaces.yaml
 - runFlow: startChatMenus.yaml
+- runFlow: roomAliasResolver.yaml
 - takeScreenshot: build/maestro/300-RoomList
 - runFlow: timeline/timeline.yaml
 - runFlow: searchMessages.yaml
 - runFlow: roomContextMenu.yaml
 - runFlow: createAndDeleteRoom.yaml
+- runFlow: unencryptedRoomUpload.yaml
 - runFlow: createAndDeleteDM.yaml
 - runFlow: verifyBlockedUsers.yaml

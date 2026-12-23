@@ -16,6 +16,18 @@ appId: ${MAESTRO_APP_ID}
       - tapOn:
           id: "dialog-positive"
       - waitForAnimationToEnd
+- repeat:
+    times: 5
+    while:
+      visible: 'aUnencryptedRoom.*'
+    commands:
+      - longPressOn: "aUnencryptedRoom.*"
+      - tapOn:
+          text: "Quitter le salon"
+          index: 0
+      - tapOn:
+          id: "dialog-positive"
+      - waitForAnimationToEnd
 # The DM is displayed with the display name of the invitee, which is the localpart of its Matrix ID for the test accounts.
 - repeat:
     times: 5

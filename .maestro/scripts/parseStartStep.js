@@ -22,3 +22,10 @@ var rawLoginFromClassic = (typeof MAESTRO_TEST_LOGIN_FROM_CLASSIC !== 'undefined
     ? String(MAESTRO_TEST_LOGIN_FROM_CLASSIC).trim().toLowerCase()
     : '';
 output.testLoginFromClassic = (rawLoginFromClassic === 'true' || rawLoginFromClassic === '1') ? 1 : 0;
+
+var rawRunId = (typeof MAESTRO_RUN_ID !== 'undefined' && MAESTRO_RUN_ID !== null)
+    ? String(MAESTRO_RUN_ID).trim()
+    : '';
+if (rawRunId !== '') {
+    output.runId = rawRunId;
+}

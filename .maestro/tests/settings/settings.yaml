@@ -41,6 +41,37 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Tous les messages"
 - assertVisible: "Mentions et mots clés uniquement"
 - back
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Son des messages"
+- tapOn: "Son des messages"
+- extendedWaitUntil:
+    visible: "Paramètres par défaut du système"
+    timeout: 10000
+- assertVisible: "Son des messages"
+- back
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Sonnerie d’appel"
+- tapOn: "Sonnerie d’appel"
+- extendedWaitUntil:
+    visible: "Paramètres par défaut du système"
+    timeout: 10000
+- assertVisible: "Sonnerie d’appel"
+- back
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Dépanner les notifications"
+- tapOn: "Dépanner les notifications"
+- extendedWaitUntil:
+    visible: "Exécuter les tests"
+    timeout: 10000
+- assertVisible: "Dépanner les notifications"
+- takeScreenshot: build/maestro/620-TroubleshootNotifications
+- back
 - back
 
 - tapOn:
@@ -103,6 +134,39 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Envoyer"
 - tapOn: "Afficher les journaux"
 - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "local-only"
+    commands:
+      - tapOn: "local-only"
+      - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: "logs.*"
+          commands:
+            - tapOn:
+                text: "logs.*"
+                index: 0
+            - extendedWaitUntil:
+                visible: "Partager"
+                timeout: 10000
+            - assertVisible: "Enregistrer"
+            - takeScreenshot: build/maestro/630-ViewLogFile
+            - back
+      - back
+- runFlow:
+    when:
+      visible: "logs.*"
+    commands:
+      - tapOn:
+          text: "logs.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Partager"
+          timeout: 10000
+      - assertVisible: "Enregistrer"
+      - takeScreenshot: build/maestro/630-ViewLogFile
+      - back
 - back
 - back
 
@@ -153,9 +217,7 @@ appId: ${MAESTRO_APP_ID}
       text: "Verrouillage d’écran"
 - tapOn:
     text: "Verrouillage d’écran"
-- assertVisible: "Choisissez un code PIN"
-- hideKeyboard
-- back
+- runFlow: lockScreen.yaml
 
 - scrollUntilVisible:
     direction: DOWN
@@ -215,6 +277,17 @@ appId: ${MAESTRO_APP_ID}
 - extendedWaitUntil:
     visible: "Licences open source"
     timeout: 10000
+- extendedWaitUntil:
+    visible: ".*:.*:.*"
+    timeout: 10000
+- tapOn:
+    text: ".*:.*:.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "(?s).*https?://.*"
+    timeout: 10000
+- takeScreenshot: build/maestro/640-DependenciesDetails
+- back
 - back
 - back
 
@@ -225,6 +298,28 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Options pour les développeurs"
 - tapOn: "Options pour les développeurs"
 - assertVisible: "Options pour les développeurs"
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Push rules"
+- tapOn: "Push rules"
+- extendedWaitUntil:
+    visible: "Partager"
+    timeout: 10000
+- assertVisible: "Télécharger"
+- takeScreenshot: build/maestro/650-PushRulesFileViewer
+- back
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Historique des Push"
+- tapOn: "Historique des Push"
+- extendedWaitUntil:
+    visible: "Total number of received push"
+    timeout: 10000
+- assertVisible: "Historique des Push"
+- takeScreenshot: build/maestro/651-PushHistory
+- back
 - back
 
 - back

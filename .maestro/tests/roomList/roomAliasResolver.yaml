@@ -1,0 +1,52 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Open a matrix: room alias link to exercise RoomAliasResolverView and dismiss its error dialog cleanly.
+- openLink: "matrix:r/maestro-nonexistent-alias:tchap.gouv.fr"
+- extendedWaitUntil:
+    visible: "Open with.*|Ouvrir avec.*|Impossible d’afficher l’aperçu de ce salon|Impossible de trouver un salon avec cet alias.*"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Open with.*|Ouvrir avec.*"
+    commands:
+      - runFlow:
+          when:
+            visible: "Open with|Ouvrir avec"
+          commands:
+            - repeat:
+                times: 3
+                while:
+                  notVisible: ${MAESTRO_APP_NAME}
+                commands:
+                  - swipe:
+                      start: 50%, 85%
+                      end: 50%, 65%
+            - tapOn: ${MAESTRO_APP_NAME}
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: "Just once|Une seule fois"
+          commands:
+            - tapOn: "Just once|Une seule fois"
+- extendedWaitUntil:
+    visible: "Impossible d’afficher l’aperçu de ce salon|Impossible de trouver un salon avec cet alias.*"
+    timeout: 15000
+- takeScreenshot: build/maestro/345-RoomAliasResolver
+- runFlow:
+    when:
+      visible:
+        id: "dialog-negative"
+    commands:
+      - tapOn:
+          id: "dialog-negative"
+- runFlow:
+    when:
+      visible: "OK"
+    commands:
+      - tapOn: "OK"
+- runFlow:
+    when:
+      visible: "#maestro-nonexistent-alias:tchap.gouv.fr"
+    commands:
+      - back
+- runFlow: ../assertions/assertHomeDisplayed.yaml
