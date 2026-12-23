@@ -1,0 +1,79 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Verify Room Details content screens (Media gallery, Pinned messages, Polls history, Notifications, Report)
+- tapOn: ${MAESTRO_ROOM_NAME}
+- extendedWaitUntil:
+    visible: "Médias et fichiers"
+    timeout: 10000
+- takeScreenshot: build/maestro/560-RoomContentDetails
+
+## Media & files gallery
+- tapOn: "Médias et fichiers"
+- extendedWaitUntil:
+    visible: "Média"
+    timeout: 10000
+- assertVisible: "Fichiers"
+- takeScreenshot: build/maestro/561-MediaGallery
+- tapOn: "Fichiers"
+- waitForAnimationToEnd
+- back
+
+## Pinned messages from Room Details
+- scrollUntilVisible:
+    element: "Messages épinglés"
+    direction: DOWN
+- tapOn: "Messages épinglés"
+- extendedWaitUntil:
+    visible: "[0-9]+ messages? épinglés?|Épinglez les messages importants.*"
+    timeout: 10000
+- back
+
+## Poll history
+- scrollUntilVisible:
+    element: "Sondages"
+    direction: DOWN
+- tapOn: "Sondages"
+- extendedWaitUntil:
+    visible: "En cours"
+    timeout: 10000
+- assertVisible: "Terminés"
+- tapOn: "Terminés"
+- takeScreenshot: build/maestro/562-PollHistory
+- back
+
+## Room notification settings
+- scrollUntilVisible:
+    element: "Notifications"
+    direction: DOWN
+- tapOn: "Notifications"
+- extendedWaitUntil:
+    visible: "Autoriser les paramètres personnalisés"
+    timeout: 10000
+- assertVisible: "Paramètre par défaut"
+- takeScreenshot: build/maestro/563-RoomNotifications
+- tapOn: "Autoriser les paramètres personnalisés"
+- extendedWaitUntil:
+    visible: "Les messages avec mentions et mots clés uniquement"
+    timeout: 10000
+- tapOn: "Les messages avec mentions et mots clés uniquement"
+- waitForAnimationToEnd
+- back
+
+## Report room
+- scrollUntilVisible:
+    element: "Quitter le salon"
+    direction: DOWN
+- assertVisible: "Signaler le salon"
+- tapOn: "Signaler le salon"
+- extendedWaitUntil:
+    visible: "Signaler le salon"
+    timeout: 10000
+- takeScreenshot: build/maestro/564-ReportRoom
+- back
+
+## Back to timeline
+- back
+- extendedWaitUntil:
+    visible:
+      id: "text_editor"
+    timeout: 10000

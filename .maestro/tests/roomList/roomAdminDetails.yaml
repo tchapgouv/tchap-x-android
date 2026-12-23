@@ -1,0 +1,265 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Verify admin Room Details screens & menus on temporary room "aRoomName" (edit, roles, security, link access, member moderation)
+## Top bar overflow menu -> Edit room details
+- tapOn: "Menu membre"
+- assertVisible: "Modifier"
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: "Modifier les détails"
+    timeout: 10000
+- assertVisible: "Nom"
+- assertVisible: "Enregistrer"
+- takeScreenshot: build/maestro/321-RoomDetailsEdit
+- tapOn:
+    id: "edit-avatar"
+- extendedWaitUntil:
+    visible: "Prendre une photo"
+    timeout: 10000
+- assertVisible: "Choisir une photo"
+- tapOn: "Choisir une photo"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: "Photo prise le .*|Photo taken on .*"
+          timeout: 10000
+      - tapOn:
+          text: "Photo prise le .*|Photo taken on .*"
+          index: 0
+      - runFlow:
+          when:
+            visible: "OK|Add.*|Done"
+          commands:
+            - tapOn: "OK|Add.*|Done"
+- extendedWaitUntil:
+    visible: "Modifier les détails"
+    timeout: 10000
+- tapOn: "aRoomName"
+- eraseText: 20
+- inputText: "aRoomNameEdited"
+- hideKeyboard
+# Trigger SaveChangesDialog by pressing back with unsaved changes, then save via dialog
+#- tapOn: "Enregistrer"
+- back
+- extendedWaitUntil:
+    visible: "Enregistrer les changements.*"
+    timeout: 10000
+- takeScreenshot: build/maestro/321b-SaveChangesDialog
+- tapOn:
+    id: "dialog-positive"
+- extendedWaitUntil:
+    visible: "aRoomNameEdited"
+    timeout: 15000
+# Open fullscreen AvatarPreview by tapping the non-empty room avatar
+- tapOn:
+    id: "room_detail-avatar"
+- extendedWaitUntil:
+    visible: "Partager"
+    timeout: 10000
+- takeScreenshot: build/maestro/321c-RoomAvatarPreview
+- back
+- extendedWaitUntil:
+    visible: "aRoomNameEdited"
+    timeout: 10000
+
+## Roles & permissions + sub-screens
+- scrollUntilVisible:
+    element: "Rôles & autorisations"
+    direction: DOWN
+- tapOn: "Rôles & autorisations"
+- extendedWaitUntil:
+    visible: "Rôles & autorisations"
+    timeout: 10000
+- assertVisible: "Administrateurs.*"
+- assertVisible: "Modérateurs"
+- assertVisible: "Autorisations"
+- assertVisible: "Réinitialisation des autorisations"
+- takeScreenshot: build/maestro/322-RolesAndPermissions
+- tapOn: "Administrateurs.*"
+- assertVisible: "Modifier les administrateurs|Choisir les propriétaires"
+- back
+- tapOn: "Modérateurs"
+- extendedWaitUntil:
+    visible: "Modifier les modérateurs"
+    timeout: 10000
+- takeScreenshot: build/maestro/322b-ChangeModerators
+- back
+- tapOn: "Réinitialisation des autorisations"
+- extendedWaitUntil:
+    visible: "Réinitialisation des autorisations.*"
+    timeout: 10000
+- takeScreenshot: build/maestro/322c-ResetPermissionsDialog
+- tapOn:
+    id: "dialog-negative"
+- runFlow:
+    when:
+      visible: "Changer mon rôle"
+    commands:
+      - tapOn: "Changer mon rôle"
+      - extendedWaitUntil:
+          visible: "Annuler"
+          timeout: 10000
+      - takeScreenshot: build/maestro/322d-ChangeOwnRoleSheet
+      - tapOn: "Annuler"
+- tapOn: "Autorisations"
+- assertVisible: "Modifier les détails"
+- assertVisible: "Messages et contenus"
+- assertVisible: "Gérer les membres"
+- back
+- back
+
+## Tchap room access via link (cancel, enable, copy & verify public link, then disable)
+- scrollUntilVisible:
+    element: "Accès à l'historique"
+    direction: DOWN
+- assertVisible: "Accès par lien"
+- assertNotVisible: "Copier le lien"
+# 1. Open confirmation dialog and cancel without enabling
+- tapOn: "Accès par lien"
+- assertVisible: "Activer l'accès au salon par lien"
+- tapOn: "Annuler"
+- assertNotVisible: "Copier le lien"
+# 2. Enable access via link and confirm dialog
+- tapOn: "Accès par lien"
+- assertVisible: "Activer l'accès au salon par lien"
+- tapOn:
+    id: "dialog-positive"
+- extendedWaitUntil:
+    visible: "Copier le lien"
+    timeout: 15000
+- takeScreenshot: build/maestro/322e-AccessByLinkEnabled
+# 3. Copy generated public link, then disable access via link
+- tapOn: "Copier le lien"
+- waitForAnimationToEnd
+- tapOn: "Accès par lien"
+- extendedWaitUntil:
+    notVisible: "Copier le lien"
+    timeout: 15000
+- takeScreenshot: build/maestro/322g-AccessByLinkDisabled
+# 4. Verify copied link contains tchap.gouv using a top-of-screen field (avoids Android's bottom-left clipboard overlay / Quick Share)
+- scrollUntilVisible:
+    element: "Inviter"
+    direction: UP
+- tapOn: "Inviter"
+- extendedWaitUntil:
+    visible: "Rechercher quelqu’un"
+    timeout: 10000
+- tapOn: "Rechercher quelqu’un"
+- pasteText
+- extendedWaitUntil:
+    visible: ".*tchap\\.gouv.*"
+    timeout: 10000
+- takeScreenshot: build/maestro/322f-AccessByLinkCopiedUrl
+- hideKeyboard
+- tapOn: "Retour"
+- runFlow:
+    when:
+      visible: "Inviter des membres"
+    commands:
+      - tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Partager"
+    timeout: 10000
+
+## Security & privacy ("Accès à l'historique")
+- scrollUntilVisible:
+    element: "Accès à l'historique"
+    direction: DOWN
+- tapOn: "Accès à l'historique"
+- extendedWaitUntil:
+    visible: "Qui peux lire l’historique"
+    timeout: 10000
+- assertVisible: "Membres (historique complet)"
+- assertVisible: "Seulement les membres, depuis leur invitation"
+- takeScreenshot: build/maestro/323-RoomSecurityAndPrivacy
+- back
+
+## Member moderation bottom sheet & user profile
+- scrollUntilVisible:
+    element: "Membres"
+    direction: UP
+- tapOn: "Membres"
+- extendedWaitUntil:
+    visible: "INVITÉ EXTERNE"
+    timeout: 10000
+- tapOn:
+    text: "INVITÉ EXTERNE"
+    index: 0
+- assertVisible: "Voir le profil"
+- takeScreenshot: build/maestro/324-RoomMemberModeration
+- tapOn: "Voir le profil"
+- waitForAnimationToEnd
+- takeScreenshot: build/maestro/325-RoomMemberProfile
+# Back from member profile -> members list
+#- back
+#- back
+#- back
+- back
+- runFlow:
+    when:
+      visible: "Voir le profil"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible: "INVITÉ EXTERNE"
+    timeout: 10000
+
+## Kick member confirmation dialog (cancel without kicking)
+- tapOn:
+    text: "INVITÉ EXTERNE"
+    index: 0
+- extendedWaitUntil:
+    visible: "Retirer du salon"
+    timeout: 10000
+- tapOn: "Retirer du salon"
+- extendedWaitUntil:
+    visible: "Voulez-vous vraiment supprimer ce membre.*"
+    timeout: 10000
+- assertVisible: "Retirer"
+- takeScreenshot: build/maestro/326-KickMemberDialog
+- tapOn:
+    id: "dialog-negative"
+
+## Ban member confirmation dialog -> confirm ban -> Banned tab -> Unban member
+- tapOn:
+    text: "INVITÉ EXTERNE"
+    index: 0
+- extendedWaitUntil:
+    visible: "Bloquer l'accès au salon"
+    timeout: 10000
+- tapOn: "Bloquer l'accès au salon"
+- extendedWaitUntil:
+    visible: "Êtes-vous certain de vouloir bloquer ce membre.*"
+    timeout: 10000
+- assertVisible: "Bloquer"
+- takeScreenshot: build/maestro/327-BanMemberDialog
+- tapOn:
+    id: "dialog-positive"
+- extendedWaitUntil:
+    visible: "Bloqués"
+    timeout: 15000
+- tapOn: "Bloqués"
+- extendedWaitUntil:
+    visible: "INVITÉ EXTERNE"
+    timeout: 10000
+- takeScreenshot: build/maestro/328-BannedMembersTab
+- tapOn:
+    text: "INVITÉ EXTERNE"
+    index: 0
+- extendedWaitUntil:
+    visible: "Débloquer l'accès au salon"
+    timeout: 10000
+- tapOn: "Débloquer l'accès au salon"
+- extendedWaitUntil:
+    visible: "Êtes-vous sûr de vouloir débloquer ce membre.*"
+    timeout: 10000
+- assertVisible: "Débloquer"
+- takeScreenshot: build/maestro/329-UnbanMemberDialog
+- tapOn:
+    id: "dialog-positive"
+- waitForAnimationToEnd
+
+# Back from members list -> room details
+- back

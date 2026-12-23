@@ -1,0 +1,49 @@
+appId: ${MAESTRO_APP_ID}
+---
+## MAS page
+- extendedWaitUntil:
+    visible: "Tchap"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Se déconnecter"
+    commands:
+      - tapOn: "Se déconnecter"
+- tapOn: "S'identifier avec ProConnect"
+- extendedWaitUntil:
+    visible: "Accéder au compte|New device has been detected"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Accéder au compte"
+      notVisible: "New device has been detected"
+    commands:
+      - runFlow:
+          when:
+            notVisible: ${MAESTRO_USERNAME}
+          commands:
+            - tapOn:
+                id: "form-1"
+            - inputText: ${MAESTRO_USERNAME}
+            - pressKey: Enter
+      - tapOn:
+          id: "password-input"
+      - inputText: ${MAESTRO_PASSWORD}
+      - pressKey: Enter
+      - extendedWaitUntil:
+          visible: "Saisissez le code à usage unique à 6 chiffres de votre application d'authentification"
+          timeout: 15000
+      - runScript: ../../scripts/generateTotp.js
+      - tapOn:
+          id: "totpToken"
+      - inputText: ${output.totpCode}
+      - pressKey: Enter
+- extendedWaitUntil:
+    visible: "New device has been detected"
+    timeout: 15000
+- tapOn: "Continue|Continuer"
+- runFlow:
+    when:
+      visible: "Une seule fois|Just once"
+    commands:
+      - tapOn: "Une seule fois|Just once"

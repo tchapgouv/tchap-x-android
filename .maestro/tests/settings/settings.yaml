@@ -2,104 +2,324 @@ appId: ${MAESTRO_APP_ID}
 ---
 - tapOn:
     id: "home_screen-settings"
-- assertVisible: "Settings"
+- assertVisible: "Paramètres"
 - takeScreenshot: build/maestro/600-Settings
 
 ## Account settings
 - tapOn:
     id: "settings-user_profile"
-- assertVisible: "Edit profile"
+- tapOn: "Avatar"
+- assertVisible: "Prendre une photo"
+- assertVisible: "Choisir une photo"
+- assertVisible: "Générer un statut"
+- assertVisible: "Supprimer"
 - takeScreenshot: build/maestro/610-AccountEditProfile
+- back
+- back
+
+- assertVisible: "Paramètres du compte"
+
+- tapOn:
+    text: "Gérer le compte et les appareils"
+- assertVisible: "Votre compte"
+- assertVisible: "Coordonnées"
 - back
 
 - tapOn:
     text: "Notifications"
-- assertVisible: "Enable notifications on this device"
+- assertVisible: "Activer les notifications du compte (tous les appareils)"
+- assertVisible: "Activer les notifications sur cet appareil"
+- assertVisible: "Discussions de groupe"
+- tapOn: "Discussions de groupe"
+- assertVisible: "Discussions de groupe"
+- assertVisible: "Tous les messages"
+- assertVisible: "Mentions et mots clés uniquement"
+- back
+- assertVisible: "Discussions directes"
+- tapOn: "Discussions directes"
+- assertVisible: "Discussions directes"
+- assertVisible: "Tous les messages"
+- assertVisible: "Mentions et mots clés uniquement"
+- back
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Son des messages"
+- tapOn: "Son des messages"
+- extendedWaitUntil:
+    visible: "Paramètres par défaut du système"
+    timeout: 10000
+- assertVisible: "Son des messages"
+- back
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Sonnerie d’appel"
+- tapOn: "Sonnerie d’appel"
+- extendedWaitUntil:
+    visible: "Paramètres par défaut du système"
+    timeout: 10000
+- assertVisible: "Sonnerie d’appel"
+- back
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Dépanner les notifications"
+- tapOn: "Dépanner les notifications"
+- extendedWaitUntil:
+    visible: "Exécuter les tests"
+    timeout: 10000
+- assertVisible: "Dépanner les notifications"
+- takeScreenshot: build/maestro/620-TroubleshootNotifications
+- back
 - back
 
 - tapOn:
-    text: "Encryption"
-- assertVisible: "Key storage"
+    text: "Chiffrement"
+- assertVisible: "Sauvegarde automatique des messages"
+- assertVisible: "Autoriser la sauvegarde automatique des messages"
+- tapOn:
+    text: "Autoriser la sauvegarde automatique des messages"
+- assertVisible: "Êtes-vous certain de vouloir désactiver la sauvegarde.*"
+- assertVisible: "Désactiver la sauvegarde"
+- back
+- tapOn:
+    text: "Changer le code de vérification"
+- assertVisible: "Sauvegarder le code"
+- assertVisible: "Enregistrer le code"
+- assertVisible: "Continuer"
+- back
 - back
 
 - tapOn:
-    text: "Moderation & safety"
-- assertVisible: "Your appearance"
+    text: "Modération & sécurité"
+- assertVisible: "Votre apparence"
+- assertVisible: "Partager la présence"
+- assertVisible: "Invitations"
+- assertVisible: "Masquer les avatars des salons dans les invitations"
+- assertVisible: "Afficher les médias dans les discussions."
+# Clean up leftover blocked member in case a previous run failed before unblocking
+- scroll
+- runFlow:
+    when:
+      visible: "Membres bloqués"
+    commands:
+      - tapOn: "Membres bloqués"
+      - repeat:
+          times: 5
+          while:
+            visible: "INVITÉ EXTERNE"
+          commands:
+            - tapOn:
+                text: "INVITÉ EXTERNE"
+                index: 0
+            - tapOn: "Débloquer"
+            - waitForAnimationToEnd
+      - back
+- assertNotVisible: "Membres bloqués"
 - back
 
 - tapOn:
-    text: "Report a problem"
-- assertVisible: "Report a problem"
+    text: "Foire Aux Questions"
+- assertVisible: "Comment pouvons-nous vous aider ?"
 - back
+
+- tapOn:
+    text: "Remonter un problème"
+- assertVisible: "Remonter un problème"
+- assertVisible: "Afficher les journaux"
+- assertVisible: "Autoriser à inclure les journaux techniques"
+- assertVisible: "Contactez-moi"
+- assertVisible: "Envoyer les paramètres de notification"
+- assertVisible: "Envoyer"
+- tapOn: "Afficher les journaux"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "local-only"
+    commands:
+      - tapOn: "local-only"
+      - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: "logs.*"
+          commands:
+            - tapOn:
+                text: "logs.*"
+                index: 0
+            - extendedWaitUntil:
+                visible: "Partager"
+                timeout: 10000
+            - assertVisible: "Enregistrer"
+            - takeScreenshot: build/maestro/630-ViewLogFile
+            - back
+      - back
+- runFlow:
+    when:
+      visible: "logs.*"
+    commands:
+      - tapOn:
+          text: "logs.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Partager"
+          timeout: 10000
+      - assertVisible: "Enregistrer"
+      - takeScreenshot: build/maestro/630-ViewLogFile
+      - back
+- back
+- back
+
+- runFlow:
+    when:
+      visible: "Supprimer le compte"
+    commands:
+      - tapOn: "Supprimer le compte"
+      - assertVisible: "Supprimer le compte"
+      - assertVisible: "Supprimer tous mes messages"
+      - back
 
 ## App settings section
-- assertVisible: "Appearance"
+- assertVisible: "Paramètres de l’application"
 
-- tapOn:
-    text: "Legals"
-- assertVisible: "Copyright"
-- assertVisible: "Terms of use"
-- assertVisible: "Privacy policy"
-- back
-
-- tapOn:
-    text: "Media upload quality"
-- assertVisible: "Media upload quality"
-- back
-
-- tapOn:
-    text: "Screen lock"
-- assertVisible: "Choose PIN"
-- hideKeyboard
+- assertVisible: "Apparence"
+- tapOn: "Apparence"
+- assertVisible: "Système"
+- assertVisible: "Clair"
+- assertVisible: "Sombre"
+- assertVisible: "Noir"
 - back
 
 - scrollUntilVisible:
     direction: DOWN
     element:
-      text: "Location sharing"
+      text: "Taille du texte des messages"
 - tapOn:
-    text: "Location sharing"
-- assertVisible: "Live location updates"
+    text: "Taille du texte des messages"
+- assertVisible: "Taille du texte des messages"
+- assertVisible: "Ajuster la taille"
+- assertVisible: "La taille du texte par défaut est .*"
 - back
 
-## General section
-- scrollUntilVisible:
-    direction: DOWN
-    element:
-      text: "Analytics"
-- tapOn:
-    text: "Analytics"
-- assertVisible: "Share analytics data"
-- back
 
 - scrollUntilVisible:
     direction: DOWN
     element:
-      text: "Labs"
+      text: "Qualité d’envoi des médias"
 - tapOn:
-    text: "Labs"
-- assertVisible: "Feeling experimental?"
+    text: "Qualité d’envoi des médias"
+- assertVisible: "Optimisez la qualité des médias"
 - back
 
 - scrollUntilVisible:
     direction: DOWN
     element:
-      text: "About"
+      text: "Verrouillage d’écran"
 - tapOn:
-    text: "About"
-- assertVisible: "Copyright"
-- assertVisible: "Acceptable use policy"
-- assertVisible: "Privacy policy"
+    text: "Verrouillage d’écran"
+- runFlow: lockScreen.yaml
+
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Partage de position"
+- tapOn:
+    text: "Partage de position"
+- assertVisible: "Partage de position"
+- assertVisible: "Mises à jour en direct de la localisation"
+- assertVisible: "Distance à effectuer pour envoyer une mise à jour."
+- assertVisible: "1m"
+- assertVisible: "100m"
+- assertVisible: "Assurez-vous que la « Localisation précise » est activée pour cette application. Pour modifier l’autorisation, aller à: Paramètres de l’application."
 - back
 
 - scrollUntilVisible:
     direction: DOWN
     element:
-      text: "Developer options"
+      text: "Secouer pour signaler"
 - tapOn:
-    text: "Developer options"
-- assertVisible: "Feature flags"
-- assertVisible: "View source"
+    text: "Secouer pour signaler"
+- assertVisible: "Secouer le téléphone pour signaler un problème"
+- assertVisible: "Seuil de détection"
+- back
+
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Statistiques d’utilisation"
+- tapOn:
+    text: "Statistiques d’utilisation"
+- assertVisible: "Partagez des données de statistiques d’utilisation"
+- back
+
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Expérimental"
+- tapOn:
+    text: "Expérimental"
+- assertVisible: "Envie d’expérimenter?"
+- assertVisible: "Activez les fils de discussion."
+- back
+
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Mentions légales"
+- tapOn:
+    text: "Mentions légales"
+- assertVisible: "Droits d’auteur"
+- assertVisible: "Conditions Générales d'Utilisation"
+- assertVisible: "Politique de confidentialité"
+- assertVisible: "Licences open source"
+- tapOn:
+    text: "Licences open source"
+- extendedWaitUntil:
+    visible: "Licences open source"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*:.*:.*"
+    timeout: 10000
+- tapOn:
+    text: ".*:.*:.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "(?s).*https?://.*"
+    timeout: 10000
+- takeScreenshot: build/maestro/640-DependenciesDetails
+- back
+- back
+- back
+
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Version : .*"
+- assertVisible: "Options pour les développeurs"
+- tapOn: "Options pour les développeurs"
+- assertVisible: "Options pour les développeurs"
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Push rules"
+- tapOn: "Push rules"
+- extendedWaitUntil:
+    visible: "Partager"
+    timeout: 10000
+- assertVisible: "Télécharger"
+- takeScreenshot: build/maestro/650-PushRulesFileViewer
+- back
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Historique des Push"
+- tapOn: "Historique des Push"
+- extendedWaitUntil:
+    visible: "Total number of received push"
+    timeout: 10000
+- assertVisible: "Historique des Push"
+- takeScreenshot: build/maestro/651-PushHistory
+- back
 - back
 
 - back

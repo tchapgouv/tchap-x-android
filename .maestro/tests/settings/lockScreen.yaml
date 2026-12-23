@@ -1,0 +1,84 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Create a temporary PIN, verify LockScreenSettingsView, in-app PinUnlockView and fullscreen PinUnlockActivity, then remove the PIN cleanly.
+# Note: Do not call takeScreenshot while PIN is set because Tchap enables FLAG_SECURE when a PIN is configured.
+
+## 1. Create PIN (SetupPinView -> confirm -> LockScreenSettingsView)
+- runFlow:
+    when:
+      visible: "Choisissez un code PIN"
+    commands:
+      - inputText: "2580"
+      - extendedWaitUntil:
+          visible: "Confirmer le code PIN"
+          timeout: 10000
+      - inputText: "2580"
+# Recover cleanly if a previous failed run left the test PIN configured
+- runFlow:
+    when:
+      visible: "Saisissez votre code PIN"
+    commands:
+      - inputText: "2580"
+- extendedWaitUntil:
+    visible: "Supprimer le code PIN"
+    timeout: 10000
+- assertVisible: "Modifier le code PIN"
+
+## 2. Re-enter Lock screen settings to verify in-app PinUnlockView
+- back
+- extendedWaitUntil:
+    visible: "Verrouillage d’écran"
+    timeout: 10000
+- tapOn: "Verrouillage d’écran"
+- extendedWaitUntil:
+    visible: "Saisissez votre code PIN"
+    timeout: 10000
+- assertVisible: "Code PIN oublié.*"
+- inputText: "2580"
+- extendedWaitUntil:
+    visible: "Supprimer le code PIN"
+    timeout: 10000
+- back
+
+## 3. Relaunch app to verify fullscreen PinUnlockActivity with PinKeypad
+- stopApp
+- launchApp:
+    clearState: false
+    clearKeychain: false
+- extendedWaitUntil:
+    visible: "Saisissez votre code PIN"
+    timeout: 15000
+- assertVisible: "Code PIN oublié.*"
+- tapOn: "2"
+- tapOn: "5"
+- tapOn: "8"
+- tapOn: "0"
+- runFlow: ../assertions/assertHomeDisplayed.yaml
+
+## 4. Return to Settings -> Lock screen and delete the PIN so FLAG_SECURE is disabled for subsequent tests
+- tapOn:
+    id: "home_screen-settings"
+- extendedWaitUntil:
+    visible: "Paramètres"
+    timeout: 10000
+- scrollUntilVisible:
+    direction: DOWN
+    element:
+      text: "Verrouillage d’écran"
+- tapOn: "Verrouillage d’écran"
+- extendedWaitUntil:
+    visible: "Saisissez votre code PIN"
+    timeout: 10000
+- inputText: "2580"
+- extendedWaitUntil:
+    visible: "Supprimer le code PIN"
+    timeout: 10000
+- tapOn: "Supprimer le code PIN"
+- extendedWaitUntil:
+    visible: "Supprimer le code PIN.*"
+    timeout: 10000
+- tapOn:
+    id: "dialog-positive"
+- extendedWaitUntil:
+    visible: "Verrouillage d’écran"
+    timeout: 10000
