@@ -4,6 +4,7 @@ appId: ${MAESTRO_APP_ID}
 - scrollUntilVisible:
     element: "Hello world! ${output.runId}"
     direction: UP
+    centerElement: true
 - assertVisible: "Hello world! ${output.runId}"
 - longPressOn: "Hello world! ${output.runId}"
 - assertVisible: "👍️"
@@ -28,7 +29,17 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "© DINUM (data.gouv.fr) © OpenMapTiles © Contributeurs OpenStreetMap"
 - tapOn: "Déplacer la carte vers ma position"
 - assertVisible: "Partager"
-- back
+- tapOn: "Retour"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Déplacer la carte vers ma position"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible:
+      id: "text_editor"
+    timeout: 10000
 - scrollUntilVisible:
     element: "I am a poll ${output.runId}"
     direction: DOWN
@@ -56,6 +67,38 @@ appId: ${MAESTRO_APP_ID}
     timeout: 10000
 - assertVisible: "Télécharger"
 - assertVisible: "Afficher les détails"
+- tapOn: "Afficher les détails"
+- extendedWaitUntil:
+    visible: "Informations sur le fichier"
+    timeout: 10000
+- assertVisible: "Envoyé par"
+- assertVisible: "Nom du fichier"
+- assertVisible: "Ouvrir avec"
+- scrollUntilVisible:
+    direction: DOWN
+    element: "Voir dans la discussion"
+- assertVisible: "Voir dans la discussion"
+- scrollUntilVisible:
+    direction: DOWN
+    element: "Transférer"
+- assertVisible: "Transférer"
+- scrollUntilVisible:
+    direction: DOWN
+    element: "Supprimer le fichier"
+- takeScreenshot: build/maestro/520b-MediaDetailsSheet
+- tapOn: "Supprimer le fichier"
+- extendedWaitUntil:
+    visible: "Supprimer le fichier.*"
+    timeout: 10000
+- assertVisible: "Supprimer"
+- assertVisible: "Annuler"
+- takeScreenshot: build/maestro/520c-MediaDeleteConfirmationSheet
+- tapOn: "Annuler"
+- runFlow:
+    when:
+      visible: "Informations sur le fichier|Ouvrir avec|Supprimer le fichier"
+    commands:
+      - back
 - back
 - scrollUntilVisible:
     element: "Image: I am a gallery legend!"

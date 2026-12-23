@@ -14,6 +14,30 @@ appId: ${MAESTRO_APP_ID}
     visible: "Annuaire des salons"
     timeout: 10000
 - takeScreenshot: build/maestro/341-RoomDirectory
+- extendedWaitUntil:
+    visible:
+      text: "(?s)(?!Rechercher$).+"
+      below:
+        text: "Rechercher"
+    timeout: 15000
+- runFlow:
+    when:
+      notVisible: "Aucun résultat"
+    commands:
+      - tapOn:
+          text: "(?s)(?!Rechercher$).+"
+          below:
+            text: "Rechercher"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Rejoindre.*|Demander à rejoindre|Vous avez besoin d’une invitation.*"
+          timeout: 15000
+      - takeScreenshot: build/maestro/341b-JoinRoomPreview
+      # Go back without joining the public room
+      - back
+      - extendedWaitUntil:
+          visible: "Annuaire des salons"
+          timeout: 10000
 - back
 
 ## Join room by address bottom sheet
@@ -22,8 +46,14 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Continuer"
 - takeScreenshot: build/maestro/342-JoinRoomByAddress
 - hideKeyboard
-- back
+- runFlow:
+    when:
+      visible: "Adresse du salon…"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible: "Retour"
+    timeout: 10000
+- tapOn: "Retour"
 
-## Back to Home
-- back
 - runFlow: ../assertions/assertHomeDisplayed.yaml

@@ -1,6 +1,34 @@
 appId: ${MAESTRO_APP_ID}
 ---
 - takeScreenshot: build/maestro/150-Verify
+- tapOn: "Autres méthodes de vérification"
+- extendedWaitUntil:
+    visible: "Confirmez votre identité numérique"
+    timeout: 10000
+- assertVisible: "Utiliser un autre appareil"
+- assertVisible: "Utiliser le code de vérification"
+- assertVisible: "Confirmation impossible.*"
+- takeScreenshot: build/maestro/151-ChooseSelfVerificationMode
+- tapOn: "Confirmation impossible.*"
+- extendedWaitUntil:
+    visible: "Vous ne pouvez pas confirmer.*"
+    timeout: 10000
+- assertVisible: "Continuer"
+- takeScreenshot: build/maestro/152-ResetIdentity
+- tapOn: "Continuer"
+- extendedWaitUntil:
+    visible: "Êtes-vous sûr de vouloir réinitialiser votre identité numérique.*"
+    timeout: 10000
+- assertVisible: "Oui, réinitialisez maintenant"
+# Cancel identity reset confirmation without confirming
+- tapOn:
+    id: "dialog-negative"
+- back
+- tapOn: "Utiliser le code de vérification"
+- extendedWaitUntil:
+    visible:
+      id: "verification-recovery_key"
+    timeout: 10000
 - tapOn:
     id: "verification-recovery_key"
 - inputText: ${MAESTRO_RECOVERY_KEY}

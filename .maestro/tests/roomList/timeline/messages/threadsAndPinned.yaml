@@ -4,6 +4,7 @@ appId: ${MAESTRO_APP_ID}
 - scrollUntilVisible:
     element: "Hello world! ${output.runId}"
     direction: UP
+    centerElement: true
 
 ## Open thread view on a message and send a reply (so the "Fils de discussion" icon appears in top bar)
 - longPressOn: "Hello world! ${output.runId}"
@@ -40,6 +41,7 @@ appId: ${MAESTRO_APP_ID}
 - scrollUntilVisible:
     element: "Hello world! ${output.runId}"
     direction: UP
+    centerElement: true
 - longPressOn: "Hello world! ${output.runId}"
 - scrollUntilVisible:
     element: "Épingler"

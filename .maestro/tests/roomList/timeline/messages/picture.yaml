@@ -7,6 +7,30 @@ appId: ${MAESTRO_APP_ID}
     text: "Shutter|Obturateur"
 - tapOn:
     text: "Done|OK"
+- extendedWaitUntil:
+    visible: "Légende facultative…"
+    timeout: 10000
+- tapOn: "Info"
+- extendedWaitUntil:
+    visible: "Les légendes peuvent ne pas être visibles pour les membres d’anciennes applications."
+    timeout: 10000
+- takeScreenshot: build/maestro/520b-CaptionWarningSheet
+- tapOn: "OK"
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: "Modifier la photo"
+    timeout: 10000
+- assertVisible: "Réinitialiser"
+- assertVisible: "Enregistrer"
+- assertVisible: "Retourner l’image horizontalement"
+- assertVisible: "Pivoter l’image vers la gauche"
+- assertVisible: "Retourner l’image verticalement"
+- takeScreenshot: build/maestro/520c-AttachmentImageEditor
+# Exit crop editor without touching any editing button
+- back
+- extendedWaitUntil:
+    visible: "Légende facultative…"
+    timeout: 10000
 - tapOn: "Légende facultative…"
 - inputText: "I am a picture legend!"
 - tapOn: "Envoyer un message"

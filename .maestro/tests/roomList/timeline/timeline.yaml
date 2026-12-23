@@ -4,7 +4,7 @@ appId: ${MAESTRO_APP_ID}
 - tapOn: ${MAESTRO_ROOM_NAME}
 - takeScreenshot: build/maestro/500-Timeline
 # Unique id for this run, used to identify the events sent by this run in the timeline
-- evalScript: ${output.runId = Date.now().toString()}
+- evalScript: ${output.runId = (typeof MAESTRO_RUN_ID !== 'undefined' && MAESTRO_RUN_ID !== null && String(MAESTRO_RUN_ID).trim()) || Date.now().toString()}
 - runFlow: messages/text.yaml
 - runFlow: messages/location.yaml
 - runFlow: messages/poll.yaml
@@ -17,6 +17,8 @@ appId: ${MAESTRO_APP_ID}
 
 # Restore once the call flow is fixed
 #- runFlow: call/call.yaml
+- runFlow: call/call.yaml
 
 - back
 - runFlow: ../../assertions/assertHomeDisplayed.yaml
+- runFlow: userDefinedRoomNotifications.yaml

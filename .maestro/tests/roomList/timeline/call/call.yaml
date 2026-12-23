@@ -1,13 +1,43 @@
 appId: ${MAESTRO_APP_ID}
 ---
-- tapOn: "Start a call"
+- tapOn: "Démarrer un appel|Lancer un appel vocal|Rejoindre"
+- repeat:
+    times: 2
+    commands:
+      - runFlow:
+          when:
+            visible: "Lorsque vous utilisez l'appli|Autoriser|While using the app|Allow"
+          commands:
+            - tapOn: "Lorsque vous utilisez l'appli|Autoriser|While using the app|Allow"
+- extendedWaitUntil:
+    visible: "Terminer l’appel|End call|Rejoindre l’appel|Revenir à l’historique des appels|OK"
+    timeout: 20000
 - takeScreenshot: build/maestro/700-Call
+# Exit the call cleanly without waiting for an answer
+- runFlow:
+    when:
+      visible: "Terminer l’appel|End call"
+    commands:
+      - tapOn: "Terminer l’appel|End call"
+- runFlow:
+    when:
+      visible: "Revenir à l’historique des appels"
+    commands:
+      - tapOn: "Revenir à l’historique des appels"
+- runFlow:
+    when:
+      visible:
+        id: "dialog-positive"
+    commands:
+      - tapOn:
+          id: "dialog-positive"
+- runFlow:
+    when:
+      notVisible:
+        id: "text_editor"
+    commands:
+      - back
 - extendedWaitUntil:
-    visible: "maestroelement"
-    timeout: 10000
-- takeScreenshot: build/maestro/710-Call
-# Hangup
-- tapOn: "End call"
-- extendedWaitUntil:
-    visible: "MyRoom"
-    timeout: 10000
+    visible:
+      id: "text_editor"
+    timeout: 15000

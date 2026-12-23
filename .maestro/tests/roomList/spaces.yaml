@@ -39,6 +39,16 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: ${MAESTRO_SPACE_DESCRIPTION}
 - back
 
+- tapOn:
+    point: "94%, 7%"
+- extendedWaitUntil:
+    visible: "Voir les membres"
+    timeout: 10000
+- assertVisible: "Partager"
+- assertVisible: "Quitter l’espace"
+- takeScreenshot: build/maestro/352b-SpaceOverflowMenu
+- back
+
 ## Open Space settings by tapping space title in TopAppBar (test account is admin)
 - tapOn:
     text: ${MAESTRO_SPACE_NAME}
@@ -52,6 +62,18 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Rôles & autorisations"
 - assertVisible: "Quitter l’espace"
 - takeScreenshot: build/maestro/353-SpaceSettings
+
+- tapOn: ${MAESTRO_SPACE_NAME}
+- extendedWaitUntil:
+    visible: "Modifier les détails"
+    timeout: 10000
+- assertVisible: "Nom"
+- assertVisible: "Enregistrer"
+- takeScreenshot: build/maestro/353b-SpaceDetailsEdit
+- back
+- extendedWaitUntil:
+    visible: "Sécurité & confidentialité"
+    timeout: 10000
 
 ## Space security & privacy
 - tapOn: "Sécurité & confidentialité"
