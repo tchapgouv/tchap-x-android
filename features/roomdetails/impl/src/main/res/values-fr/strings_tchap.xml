@@ -28,4 +28,9 @@
     <string name="tchap_screen_room_details_access_via_link_confirm_dialog_description">"L'activation de l'accès au salon par lien permettra à n'importe qui en sa possession, de le partager et de rejoindre le salon sans invitation.\n\nLes personnes externes à la fonction publique devront tout de même être invitées manuellement."</string>
     <string name="tchap_screen_room_details_access_via_link_title">"Accès par lien"</string>
     <string name="tchap_screen_room_details_access_via_link_description">"Les agents pourront rejoindre ce salon et inviter d'autres agents via ce lien."</string>
+    <string name="screen_room_member_list_invited_by_email">"Invité par e-mail"</string>
+    <string name="screen_room_member_list_revoke_email_invite">"Révoquer l'invitation"</string>
+    <string name="screen_room_member_list_revoke_email_invite_confirmation_title">"Révoquer l'invitation"</string>
+    <string name="screen_room_member_list_revoke_email_invite_confirmation_description">"Voulez-vous vraiment révoquer l'invitation envoyée à %1$s ?"</string>
+    <string name="screen_room_member_list_revoking_email_invite">"Révocation de l'invitation de %1$s"</string>
 </resources>

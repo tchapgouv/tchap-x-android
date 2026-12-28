@@ -65,13 +65,19 @@ class RoomMemberListPresenter(
 
     @Composable
     override fun present(): RoomMemberListState {
+        // :tchap: Third party invites
         val coroutineScope = rememberCoroutineScope()
+        // :tchap: end
         val searchQuery = rememberTextFieldState()
         val membersState by room.membersStateFlow.collectAsState()
+        // :tchap: Third party invites
         val thirdPartyInvites by room.thirdPartyInvitesFlow.collectAsState(initial = emptyList())
+        // :tchap: end
         val roomInfo by room.roomInfoFlow.collectAsState()
         val canInvite by room.permissionsAsState(false) { perms -> perms.canOwnUserInvite() }
+        // :tchap: Third party invites
         val canRevokeThirdPartyInvite by room.permissionsAsState(false) { perms -> perms.canRevokeThirdPartyInvite() }
+        // :tchap: end
         val roomModerationState = roomMembersModerationPresenter.present()
 
         val roomMemberIdentityStates by produceState(persistentMapOf()) {
@@ -85,9 +91,11 @@ class RoomMemberListPresenter(
         var selectedSection by remember { mutableStateOf(SelectedSection.MEMBERS) }
         var roomMembers: AsyncData<RoomMembers> by remember { mutableStateOf(AsyncData.Loading()) }
         var filteredRoomMembers: AsyncData<RoomMembers> by remember { mutableStateOf(AsyncData.Loading()) }
+        // :tchap: Third party invites
         var selectedThirdPartyInvite by remember { mutableStateOf<ThirdPartyInvite?>(null) }
         var showThirdPartyInviteActionsSheet by remember { mutableStateOf(false) }
         val revokeThirdPartyInviteAction = remember { mutableStateOf<AsyncAction<Unit>>(AsyncAction.Uninitialized) }
+        // :tchap: end
         val activeCallParticipants = roomInfo.activeRoomCallParticipants
 
         val comparator = remember(activeCallParticipants) {
@@ -99,7 +107,10 @@ class RoomMemberListPresenter(
             room.updateMembers()
         }
 
+        // :tchap: Third party invites
+        // LaunchedEffect(membersState, roomMemberIdentityStates, activeCallParticipants) {
         LaunchedEffect(membersState, thirdPartyInvites, roomMemberIdentityStates, activeCallParticipants) {
+            // :tchap: end
             if (membersState is RoomMembersState.Unknown) {
                 return@LaunchedEffect
             }
@@ -120,7 +131,9 @@ class RoomMemberListPresenter(
                     invited = members.getOrDefault(RoomMembershipState.INVITE, emptyList())
                         .map { it.withIdentityState(roomMemberIdentityStates, activeCallParticipants) }
                         .toImmutableList(),
+                    // :tchap: Third party invites
                     thirdPartyInvites = thirdPartyInvites.toImmutableList(),
+                    // :tchap: end
                     joined = members.getOrDefault(RoomMembershipState.JOIN, emptyList())
                         .sortedWith(comparator)
                         // .sortedWith(powerLevelRoomMemberComparator)
@@ -152,6 +165,7 @@ class RoomMemberListPresenter(
                 is RoomMemberListEvent.RoomMemberSelected ->
                     roomModerationState.eventSink(ShowActionsForUser(event.roomMember.toMatrixUser()))
                 is RoomMemberListEvent.ChangeSelectedSection -> selectedSection = event.section
+                // :tchap: Third party invites
                 is RoomMemberListEvent.ThirdPartyInviteSelected -> {
                     if (canRevokeThirdPartyInvite) {
                         selectedThirdPartyInvite = event.invite
@@ -177,6 +191,7 @@ class RoomMemberListPresenter(
                     selectedThirdPartyInvite = null
                     revokeThirdPartyInviteAction.value = AsyncAction.Uninitialized
                 }
+                // :tchap: end
             }
         }
 
@@ -187,10 +202,12 @@ class RoomMemberListPresenter(
             canInvite = canInvite,
             moderationState = roomModerationState,
             selectedSection = selectedSection,
+            // :tchap: Third party invites
             canRevokeThirdPartyInvite = canRevokeThirdPartyInvite,
             selectedThirdPartyInvite = selectedThirdPartyInvite,
             showThirdPartyInviteActionsSheet = showThirdPartyInviteActionsSheet,
             revokeThirdPartyInviteAction = revokeThirdPartyInviteAction.value,
+            // :tchap: end
             eventSink = ::handleEvent,
         )
         if (!state.showBannedSection && selectedSection == SelectedSection.BANNED) {
@@ -201,6 +218,7 @@ class RoomMemberListPresenter(
         return state
     }
 
+    // :tchap: Third party invites
     private fun CoroutineScope.revokeThirdPartyInvite(
         invite: ThirdPartyInvite,
         action: MutableState<AsyncAction<Unit>>,
@@ -212,6 +230,7 @@ class RoomMemberListPresenter(
             }
         }
     }
+    // :tchap: end
 
     private suspend fun RoomMember.withIdentityState(
         identityStates: ImmutableMap<UserId, IdentityState>,

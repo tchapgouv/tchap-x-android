@@ -67,14 +67,17 @@ internal class RoomMemberListStatePreviewParam : PreviewParameterProvider<RoomMe
                 searchQuery = "something-with-no-results",
                 selectedSection = SelectedSection.MEMBERS,
             ),
+            // :tchap: Third party invites
             aRoomMemberListState(
                 roomMembers = aLoadedRoomMembersWithThirdPartyInvites(),
                 canRevokeThirdPartyInvite = true,
                 selectedSection = SelectedSection.MEMBERS,
             ),
+            // :tchap: end
         )
 }
 
+// :tchap: Third party invites
 private fun aLoadedRoomMembersWithThirdPartyInvites() = AsyncData.Success(
     RoomMembers(
         invited = persistentListOf(
@@ -100,6 +103,7 @@ internal fun aThirdPartyInvite(
     displayName = displayName,
     sender = sender,
 )
+// :tchap: end
 
 private fun aLoadedRoomMembers() = AsyncData.Success(
     RoomMembers(
@@ -127,7 +131,9 @@ internal fun aRoomMemberListState(
     selectedSection: SelectedSection = SelectedSection.MEMBERS,
     searchQuery: String = "",
     canInvite: Boolean = false,
+    // :tchap: Third party invites
     canRevokeThirdPartyInvite: Boolean = false,
+    // :tchap: end
     eventSink: (RoomMemberListEvent) -> Unit = {},
 ) = RoomMemberListState(
     roomMembers = roomMembers,
@@ -136,7 +142,9 @@ internal fun aRoomMemberListState(
     canInvite = canInvite,
     moderationState = moderationState,
     selectedSection = selectedSection,
+    // :tchap: Third party invites
     canRevokeThirdPartyInvite = canRevokeThirdPartyInvite,
+    // :tchap: end
     eventSink = eventSink
 )
 

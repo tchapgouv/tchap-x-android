@@ -58,10 +58,12 @@ interface JoinedRoom : BaseRoom {
      */
     val knockRequestsFlow: Flow<List<KnockRequest>>
 
+    // :tchap: Third party invites
     /**
      * The current pending third-party (3PID) invitations in the room as a Flow.
      */
     val thirdPartyInvitesFlow: Flow<List<ThirdPartyInvite>>
+    // :tchap: end
 
     /**
      * The live timeline of the room. Must be used to send Event to a room.
@@ -108,6 +110,7 @@ interface JoinedRoom : BaseRoom {
     // TCHAP invite-by-email : send an invite by email to create a Tchap account for all emails
     suspend fun inviteUsersByEmail(emails: List<String>): Result<Unit>
 
+    // :tchap: Third party invites
     /**
      * Returns all currently pending third-party (3PID) invitations in this room.
      */
@@ -117,6 +120,7 @@ interface JoinedRoom : BaseRoom {
      * Revokes a pending third-party (3PID) invitation identified by its [token] (`state_key`).
      */
     suspend fun revokeThirdPartyInvite(token: String): Result<Unit>
+    // :tchap: end
 
     /**
      * Uploads [data] as the new avatar of the room, not of the current user.

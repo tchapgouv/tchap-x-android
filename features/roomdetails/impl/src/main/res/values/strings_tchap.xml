@@ -28,4 +28,9 @@
     <string name="tchap_screen_room_details_access_via_link_confirm_dialog_description">"If you activate the access by link, everyone having the link will be able to share it and join the room without invitation.\n\nExternal users will still have to be invited manually to the room."</string>
     <string name="tchap_screen_room_details_access_via_link_title">"Access via link"</string>
     <string name="tchap_screen_room_details_access_via_link_description">"Agents will be able to join this room and invite other agents via this link."</string>
+    <string name="screen_room_member_list_invited_by_email">"Invited by email"</string>
+    <string name="screen_room_member_list_revoke_email_invite">"Revoke invitation"</string>
+    <string name="screen_room_member_list_revoke_email_invite_confirmation_title">"Revoke invitation"</string>
+    <string name="screen_room_member_list_revoke_email_invite_confirmation_description">"Are you sure you want to revoke the invitation sent to %1$s?"</string>
+    <string name="screen_room_member_list_revoking_email_invite">"Revoking invitation for %1$s"</string>
 </resources>

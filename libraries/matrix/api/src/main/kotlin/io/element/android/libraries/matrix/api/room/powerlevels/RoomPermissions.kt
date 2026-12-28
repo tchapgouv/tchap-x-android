@@ -176,6 +176,7 @@ fun RoomPermissions.canCall(): Boolean {
     return canOwnUserSendState(StateEventType.CallMember)
 }
 
+// :tchap: Third party invites
 /**
  * Returns true if the current user can revoke a pending third-party (3PID / email) invitation
  * in the room, i.e. can send a `m.room.third_party_invite` state event.
@@ -183,6 +184,7 @@ fun RoomPermissions.canCall(): Boolean {
 fun RoomPermissions.canRevokeThirdPartyInvite(): Boolean {
     return canOwnUserSendState(StateEventType.RoomThirdPartyInvite)
 }
+// :tchap: end
 
 fun <T> Result<RoomPermissions>.use(default: T, block: (RoomPermissions) -> T): T {
     return fold(

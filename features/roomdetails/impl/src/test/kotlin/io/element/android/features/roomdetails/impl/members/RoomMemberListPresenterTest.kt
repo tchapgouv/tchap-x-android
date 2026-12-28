@@ -229,6 +229,7 @@ class RoomMemberListPresenterTest {
         }
     }
 
+    // :tchap: Third party invites
     @Test
     fun `third-party invites are loaded and searchable by email`() = runTest {
         val emailInvite = aThirdPartyInvite(token = "tok_1", displayName = "externe@example.org")
@@ -312,28 +313,36 @@ class RoomMemberListPresenterTest {
             expectNoEvents()
         }
     }
+    // :tchap: end
 }
 
 private fun createFakeJoinedRoom(
     updateMembersResult: () -> Unit = { },
     canInvite: Boolean = true,
+    // :tchap: Third party invites
     canRevokeThirdPartyInvite: Boolean = false,
     revokeThirdPartyInviteResult: (String) -> Result<Unit> = { Result.success(Unit) },
+    // :tchap: end
 ): FakeJoinedRoom {
     return FakeJoinedRoom(
         baseRoom = FakeBaseRoom(
             updateMembersResult = updateMembersResult,
             roomPermissions = FakeRoomPermissions(
                 canInvite = canInvite,
+                // :tchap: Third party invites
                 canSendState = { stateEvent ->
                     canRevokeThirdPartyInvite && stateEvent == StateEventType.RoomThirdPartyInvite
                 },
+                // :tchap: end
             ),
         ).apply {
             // Needed to avoid discarding the loaded members as a partial and invalid result
             givenRoomInfo(aRoomInfo(joinedMembersCount = 2))
+        // :tchap: Third party invites
+        // }
         },
         revokeThirdPartyInviteResult = revokeThirdPartyInviteResult,
+        // :tchap: end
     )
 }
 

@@ -14,8 +14,10 @@ import io.element.android.libraries.matrix.api.room.ThirdPartyInvite
 sealed interface RoomMemberListEvent {
     data class ChangeSelectedSection(val section: SelectedSection) : RoomMemberListEvent
     data class RoomMemberSelected(val roomMember: RoomMember) : RoomMemberListEvent
+    // :tchap: Third party invites
     data class ThirdPartyInviteSelected(val invite: ThirdPartyInvite) : RoomMemberListEvent
     data object RequestRevokeThirdPartyInvite : RoomMemberListEvent
     data object ConfirmRevokeThirdPartyInvite : RoomMemberListEvent
     data object DismissThirdPartyInviteActions : RoomMemberListEvent
+    // :tchap: end
 }

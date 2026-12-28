@@ -171,11 +171,13 @@ class DefaultInvitePeoplePresenter(
             }
         }
 
+        // :tchap: Third party invites
         val thirdPartyInvites by produceState<ImmutableList<ThirdPartyInvite>>(persistentListOf(), room.dataOrNull()) {
             room.dataOrNull()?.thirdPartyInvitesFlow?.collect { invites ->
                 value = invites.toImmutableList()
             }
         }
+        // :tchap: end
 
         LaunchedEffect(room.isSuccess()) {
             room.dataOrNull()?.let {
@@ -183,11 +185,16 @@ class DefaultInvitePeoplePresenter(
             }
         }
         val searchQuery = queryState.text.toString()
+        // :tchap: Third party invites
+        // LaunchedEffect(searchQuery, roomMembers) {
         LaunchedEffect(searchQuery, roomMembers, thirdPartyInvites) {
+            // :tchap: end
             performSearch(
                 searchResults = searchResults,
                 roomMembers = roomMembers,
+                // :tchap: Third party invites
                 thirdPartyInvites = thirdPartyInvites,
+                // :tchap: end
                 selectedUsers = selectedUsers,
                 showSearchLoader = showSearchLoader,
                 searchQuery = searchQuery
@@ -430,7 +437,9 @@ class DefaultInvitePeoplePresenter(
     private suspend fun performSearch(
         searchResults: MutableState<SearchBarResultState<ImmutableList<InvitableUser>>>,
         roomMembers: MutableState<AsyncData<ImmutableList<RoomMember>>>,
+        // :tchap: Third party invites
         thirdPartyInvites: ImmutableList<ThirdPartyInvite>,
+        // :tchap: end
         selectedUsers: MutableState<ImmutableList<MatrixUser>>,
         showSearchLoader: MutableState<Boolean>,
         searchQuery: String,
@@ -449,11 +458,14 @@ class DefaultInvitePeoplePresenter(
                 else -> SearchBarResultState.Results(state.results.map { result ->
                     val existingMembership = joinedMembers.firstOrNull { j -> j.userId == result.matrixUser.userId }?.membership
                     val isJoined = existingMembership == RoomMembershipState.JOIN
+                    // :tchap: Third party invites
+                    // val isInvited = existingMembership == RoomMembershipState.INVITE
                     val candidateThirdPartyName = result.matrixUser.displayName ?: result.matrixUser.userId.value
                     val isInvitedByThirdParty = result.isUnresolved && thirdPartyInvites.any { invite ->
                         invite.displayName.equals(candidateThirdPartyName, ignoreCase = true)
                     }
                     val isInvited = existingMembership == RoomMembershipState.INVITE || isInvitedByThirdParty
+                    // :tchap: end
                     InvitableUser(
                         matrixUser = result.matrixUser,
                         isSelected = selectedUsers.value.containsUserId(result.matrixUser.userId),

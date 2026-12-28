@@ -154,6 +154,7 @@ class JoinedRustRoom(
         })
     }
 
+    // :tchap: Third party invites
     override val thirdPartyInvitesFlow: Flow<List<ThirdPartyInvite>> = mxCallbackFlow {
         innerRoom.subscribeToThirdPartyInvites(object : ThirdPartyInvitesListener {
             override fun call(invites: List<InnerThirdPartyInvite>) {
@@ -161,6 +162,7 @@ class JoinedRustRoom(
             }
         })
     }
+    // :tchap: end
 
     override val roomNotificationSettingsStateFlow = MutableStateFlow<RoomNotificationSettingsState>(RoomNotificationSettingsState.Unknown)
 
@@ -345,6 +347,7 @@ class JoinedRustRoom(
         }
     }
 
+    // :tchap: Third party invites
     override suspend fun getThirdPartyInvites(): Result<List<ThirdPartyInvite>> = withContext(roomDispatcher) {
         runCatchingExceptions {
             innerRoom.thirdPartyInvites().map { it.map() }
@@ -362,6 +365,7 @@ class JoinedRustRoom(
         displayName = displayName,
         sender = UserId(sender),
     )
+    // :tchap: end
 
     override suspend fun updateAvatar(mimeType: String, data: ByteArray): Result<Unit> = withContext(roomDispatcher) {
         runCatchingExceptions {

@@ -28,10 +28,12 @@ data class RoomMemberListState(
     val canInvite: Boolean,
     val selectedSection: SelectedSection,
     val moderationState: RoomMemberModerationState,
+    // :tchap: Third party invites
     val canRevokeThirdPartyInvite: Boolean = false,
     val selectedThirdPartyInvite: ThirdPartyInvite? = null,
     val showThirdPartyInviteActionsSheet: Boolean = false,
     val revokeThirdPartyInviteAction: AsyncAction<Unit> = AsyncAction.Uninitialized,
+    // :tchap: end
     val eventSink: (RoomMemberListEvent) -> Unit,
 ) {
     val showBannedSection: Boolean = moderationState.permissions.canBan && roomMembers.dataOrNull()?.banned?.isNotEmpty() == true
@@ -44,13 +46,18 @@ enum class SelectedSection {
 
 data class RoomMembers(
     val invited: ImmutableList<RoomMemberWithIdentityState>,
+    // :tchap: Third party invites
     val thirdPartyInvites: ImmutableList<ThirdPartyInvite> = persistentListOf(),
+    // :tchap: end
     val joined: ImmutableList<RoomMemberWithIdentityState>,
     val banned: ImmutableList<RoomMemberWithIdentityState>,
 ) {
     fun isEmpty(section: SelectedSection): Boolean {
         return when (section) {
+            // :tchap: Third party invites
+            // SelectedSection.MEMBERS -> invited.isEmpty() && joined.isEmpty()
             SelectedSection.MEMBERS -> invited.isEmpty() && thirdPartyInvites.isEmpty() && joined.isEmpty()
+            // :tchap: end
             SelectedSection.BANNED -> banned.isEmpty()
         }
     }
@@ -65,9 +72,11 @@ data class RoomMembers(
         }
         return RoomMembers(
             invited = invited.filter(filterPredicate).toImmutableList(),
+            // :tchap: Third party invites
             thirdPartyInvites = thirdPartyInvites.filter { invite ->
                 invite.displayName.contains(query, ignoreCase = true)
             }.toImmutableList(),
+            // :tchap: end
             joined = joined.filter(filterPredicate).toImmutableList(),
             banned = banned.filter(filterPredicate).toImmutableList(),
         )

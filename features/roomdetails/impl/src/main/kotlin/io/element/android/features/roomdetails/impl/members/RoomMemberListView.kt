@@ -105,12 +105,16 @@ fun RoomMemberListView(
         state.eventSink(RoomMemberListEvent.RoomMemberSelected(roomMember))
     }
 
+    // :tchap: Third party invites
     fun onSelectThirdPartyInvite(invite: ThirdPartyInvite) {
         state.eventSink(RoomMemberListEvent.ThirdPartyInviteSelected(invite))
     }
 
     Box(modifier = modifier) {
+        // Scaffold(
+        //     modifier = modifier,
         Scaffold(
+            // :tchap: end
             topBar = {
                 RoomMemberListTopBar(
                     canInvite = state.canInvite,
@@ -139,14 +143,19 @@ fun RoomMemberListView(
                     roomMembersData = state.filteredRoomMembers,
                     selectedSection = state.selectedSection,
                     showBannedSection = state.showBannedSection,
+                    // :tchap: Third party invites
                     canRevokeThirdPartyInvite = state.canRevokeThirdPartyInvite,
+                    // :tchap: end
                     searchQuery = state.searchQuery.text.toString(),
                     onSelectedSectionChange = { state.eventSink(RoomMemberListEvent.ChangeSelectedSection(it)) },
                     onSelectUser = ::onSelectUser,
+                    // :tchap: Third party invites
                     onSelectThirdPartyInvite = ::onSelectThirdPartyInvite,
+                    // :tchap: end
                 )
             }
         }
+        // :tchap: Third party invites
         ThirdPartyInviteModerationOverlay(
             selectedInvite = state.selectedThirdPartyInvite,
             showActionsSheet = state.showThirdPartyInviteActionsSheet,
@@ -154,6 +163,7 @@ fun RoomMemberListView(
             eventSink = state.eventSink,
         )
     }
+    // :tchap: end
 }
 
 @Composable
@@ -161,11 +171,15 @@ private fun RoomMemberList(
     roomMembersData: AsyncData<RoomMembers>,
     selectedSection: SelectedSection,
     showBannedSection: Boolean,
+    // :tchap: Third party invites
     canRevokeThirdPartyInvite: Boolean,
+    // :tchap: end
     searchQuery: String,
     onSelectedSectionChange: (SelectedSection) -> Unit,
     onSelectUser: (RoomMember) -> Unit,
+    // :tchap: Third party invites
     onSelectThirdPartyInvite: (ThirdPartyInvite) -> Unit,
+    // :tchap: end
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -212,9 +226,13 @@ private fun RoomMemberList(
                     memberItems(
                         roomMembers = roomMembers,
                         selectedSection = selectedSection,
+                        // :tchap: Third party invites
                         canRevokeThirdPartyInvite = canRevokeThirdPartyInvite,
+                        // :tchap: end
                         onSelectUser = onSelectUser,
+                        // :tchap: Third party invites
                         onSelectThirdPartyInvite = onSelectThirdPartyInvite,
+                        // :tchap: end
                     )
                 }
             }
@@ -226,28 +244,41 @@ private fun RoomMemberList(
 private fun LazyListScope.memberItems(
     roomMembers: RoomMembers,
     selectedSection: SelectedSection,
+    // :tchap: Third party invites
     canRevokeThirdPartyInvite: Boolean,
+    // :tchap: end
     onSelectUser: (RoomMember) -> Unit,
+    // :tchap: Third party invites
     onSelectThirdPartyInvite: (ThirdPartyInvite) -> Unit,
+    // :tchap: end
 ) {
     when (selectedSection) {
         SelectedSection.MEMBERS -> {
+            // :tchap: Third party invites
+            // if (roomMembers.invited.isNotEmpty()) {
             val totalInvitedCount = roomMembers.invited.count() + roomMembers.thirdPartyInvites.count()
             if (totalInvitedCount > 0) {
+                // :tchap: end
                 roomMemberListSectionHeader(
                     text = {
+                        // :tchap: Third party invites
+                        // val memberCount = roomMembers.invited.count()
+                        // pluralStringResource(id = R.plurals.screen_room_member_list_pending_header_title, memberCount, memberCount)
                         pluralStringResource(id = R.plurals.screen_room_member_list_pending_header_title, totalInvitedCount, totalInvitedCount)
+                        // :tchap: end
                     },
                 )
                 roomMemberListSectionItems(
                     members = roomMembers.invited,
                     onMemberSelected = { onSelectUser(it) }
                 )
+                // :tchap: Third party invites
                 roomThirdPartyInviteSectionItems(
                     invites = roomMembers.thirdPartyInvites,
                     canRevoke = canRevokeThirdPartyInvite,
                     onInviteSelected = onSelectThirdPartyInvite,
                 )
+                // :tchap: end
             }
             if (roomMembers.joined.isNotEmpty()) {
                 roomMemberListSectionHeader(
@@ -321,6 +352,7 @@ private fun LazyListScope.roomMemberListSectionItems(
     }
 }
 
+// :tchap: Third party invites
 private fun LazyListScope.roomThirdPartyInviteSectionItems(
     invites: ImmutableList<ThirdPartyInvite>,
     canRevoke: Boolean,
@@ -508,6 +540,7 @@ private fun ThirdPartyInviteActionsBottomSheet(
         }
     }
 }
+// :tchap: end
 
 private fun LazyListScope.emptySearchItem(searchQuery: String) {
     item {

@@ -224,6 +224,7 @@ internal class DefaultInvitePeoplePresenterTest {
         }
     }
 
+    // :tchap: Third party invites
     @Test
     fun `present - marks email 3PID result as already invited when present in pending third-party invites`() = runTest {
         val pendingEmailUser = MatrixUser(
@@ -281,6 +282,7 @@ internal class DefaultInvitePeoplePresenterTest {
             assertThat(newInviteResult?.isAlreadyJoined).isFalse()
         }
     }
+    // :tchap: end
 
     @Test
     fun `present - performs search and handles unresolved results`() = runTest {

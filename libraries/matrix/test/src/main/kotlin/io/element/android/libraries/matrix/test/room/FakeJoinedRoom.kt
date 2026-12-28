@@ -60,7 +60,9 @@ class FakeJoinedRoom(
     override val roomNotificationSettingsStateFlow: StateFlow<RoomNotificationSettingsState> =
         MutableStateFlow(RoomNotificationSettingsState.Unknown),
     override val knockRequestsFlow: Flow<List<KnockRequest>> = MutableStateFlow(emptyList()),
+    // :tchap: Third party invites
     override val thirdPartyInvitesFlow: Flow<List<ThirdPartyInvite>> = MutableStateFlow(emptyList()),
+    // :tchap: end
     override val threadsListService: FakeThreadsListService = FakeThreadsListService(),
     private val roomNotificationSettingsService: FakeNotificationSettingsService = FakeNotificationSettingsService(),
     private var createTimelineResult: (CreateTimelineParams) -> Result<Timeline> = { lambdaError() },
@@ -97,8 +99,10 @@ class FakeJoinedRoom(
     private val stopLiveLocationShareResult: () -> Result<Unit> = { lambdaError() },
     private val sendLiveLocationResult: (String) -> Result<Unit> = { lambdaError() },
     private val setOwnMemberDisplayNameResult: (String) -> Result<Unit> = { lambdaError() },
+    // :tchap: Third party invites
     private val getThirdPartyInvitesResult: (() -> Result<List<ThirdPartyInvite>>)? = null,
     private val revokeThirdPartyInviteResult: (String) -> Result<Unit> = { lambdaError() },
+    // :tchap: end
 ) : JoinedRoom, BaseRoom by baseRoom {
     private val sendQueueUpdates = MutableSharedFlow<SendQueueUpdate>(extraBufferCapacity = 10)
 
@@ -110,9 +114,11 @@ class FakeJoinedRoom(
         baseRoom.givenRoomInfo(roomInfo)
     }
 
+    // :tchap: Third party invites
     fun givenThirdPartyInvites(invites: List<ThirdPartyInvite>) {
         (thirdPartyInvitesFlow as MutableStateFlow).value = invites
     }
+    // :tchap: end
 
     override suspend fun createTimeline(createTimelineParams: CreateTimelineParams): Result<Timeline> = simulateLongTask {
         createTimelineResult(createTimelineParams)
@@ -143,6 +149,7 @@ class FakeJoinedRoom(
         TODO("Not yet implemented")
     }
 
+    // :tchap: Third party invites
     override suspend fun getThirdPartyInvites(): Result<List<ThirdPartyInvite>> = simulateLongTask {
         getThirdPartyInvitesResult?.invoke()
             ?: Result.success((thirdPartyInvitesFlow as? StateFlow<List<ThirdPartyInvite>>)?.value.orEmpty())
@@ -151,6 +158,7 @@ class FakeJoinedRoom(
     override suspend fun revokeThirdPartyInvite(token: String): Result<Unit> = simulateLongTask {
         revokeThirdPartyInviteResult(token)
     }
+    // :tchap: end
 
     override suspend fun updateAvatar(mimeType: String, data: ByteArray): Result<Unit> = simulateLongTask {
         simulateSendMediaProgress(null)
