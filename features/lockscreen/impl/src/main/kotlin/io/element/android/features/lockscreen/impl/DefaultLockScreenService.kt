@@ -11,6 +11,7 @@ package io.element.android.features.lockscreen.impl
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
+import fr.gouv.tchap.android.features.lockscreen.impl.screenshot.TemporaryScreenshotNotificationManager
 import io.element.android.features.lockscreen.api.LockScreenLockState
 import io.element.android.features.lockscreen.api.LockScreenService
 import io.element.android.features.lockscreen.impl.biometric.BiometricAuthenticatorManager
@@ -21,19 +22,24 @@ import io.element.android.features.lockscreen.impl.storage.LockScreenStore
 import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.core.meta.BuildType
 import io.element.android.libraries.di.annotations.AppCoroutineScope
+import io.element.android.libraries.preferences.api.store.AppPreferencesStore
 import io.element.android.libraries.sessionstorage.api.observer.SessionListener
 import io.element.android.libraries.sessionstorage.api.observer.SessionObserver
 import io.element.android.services.appnavstate.api.AppForegroundStateService
+import io.element.android.services.toolbox.api.systemclock.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -47,12 +53,21 @@ class DefaultLockScreenService(
     private val appForegroundStateService: AppForegroundStateService,
     buildMeta: BuildMeta,
     private val biometricAuthenticatorManager: BiometricAuthenticatorManager,
+    // :tchap: Allow temporary screenshots
+    private val appPreferencesStore: AppPreferencesStore,
+    private val systemClock: SystemClock,
+    private val temporaryScreenshotNotificationManager: TemporaryScreenshotNotificationManager,
+    // :tchap: end
 ) : LockScreenService {
     private val _lockState = MutableStateFlow<LockScreenLockState>(LockScreenLockState.Unlocked)
     override val lockState: StateFlow<LockScreenLockState> = _lockState
 
-    // TCHAP : disable-screenshots (isDebug allow screenshots)
+    // :tchap: Allow temporary screenshots
     override val isDebug: Boolean = buildMeta.buildType == BuildType.DEBUG
+
+    private val _temporaryScreenshotUnlockRemaining = MutableStateFlow<Duration?>(null)
+    override val temporaryScreenshotUnlockRemaining: StateFlow<Duration?> = _temporaryScreenshotUnlockRemaining
+    // :tchap: end
 
     private var lockJob: Job? = null
 
@@ -77,6 +92,9 @@ class DefaultLockScreenService(
         coroutineScope.lockIfNeeded()
         observeAppForegroundState()
         observeSessionsState()
+        // :tchap: Allow temporary screenshots
+        observeTemporaryScreenshotUnlock()
+        // :tchap: end
     }
 
     /**
@@ -118,6 +136,59 @@ class DefaultLockScreenService(
             !isPinSetup && lockScreenConfig.isPinMandatory
         }
     }
+
+    // :tchap: Allow temporary screenshots
+    override fun setTemporaryScreenshotUnlock(enabled: Boolean) {
+        coroutineScope.launch {
+            val untilEpochMillis = if (enabled) {
+                systemClock.epochMillis() + TEMPORARY_SCREENSHOT_UNLOCK_DURATION.inWholeMilliseconds
+            } else {
+                null
+            }
+            appPreferencesStore.setAllowScreenshotsUntil(untilEpochMillis)
+        }
+    }
+
+    private fun observeTemporaryScreenshotUnlock() {
+        coroutineScope.launch {
+            appPreferencesStore.getAllowScreenshotsUntilFlow().collectLatest { untilEpochMillis ->
+                if (untilEpochMillis == null) {
+                    _temporaryScreenshotUnlockRemaining.value = null
+                    temporaryScreenshotNotificationManager.cancel()
+                    return@collectLatest
+                }
+                val maxDurationMillis = TEMPORARY_SCREENSHOT_UNLOCK_DURATION.inWholeMilliseconds
+                val initialRemainingMillis = untilEpochMillis - systemClock.epochMillis()
+                if (initialRemainingMillis <= 0L || initialRemainingMillis > maxDurationMillis) {
+                    _temporaryScreenshotUnlockRemaining.value = null
+                    temporaryScreenshotNotificationManager.cancel()
+                    appPreferencesStore.setAllowScreenshotsUntil(null)
+                    return@collectLatest
+                }
+                temporaryScreenshotNotificationManager.show(
+                    untilEpochMillis = untilEpochMillis,
+                    remainingMillis = initialRemainingMillis,
+                )
+                while (true) {
+                    val remainingMillis = untilEpochMillis - systemClock.epochMillis()
+                    if (remainingMillis <= 0L || remainingMillis > maxDurationMillis) {
+                        _temporaryScreenshotUnlockRemaining.value = null
+                        temporaryScreenshotNotificationManager.cancel()
+                        appPreferencesStore.setAllowScreenshotsUntil(null)
+                        break
+                    }
+                    _temporaryScreenshotUnlockRemaining.value = remainingMillis.milliseconds
+                    delay(minOf(TICK_INTERVAL_MILLIS, remainingMillis))
+                }
+            }
+        }
+    }
+
+    companion object {
+        val TEMPORARY_SCREENSHOT_UNLOCK_DURATION = 3.minutes
+        private const val TICK_INTERVAL_MILLIS = 1_000L
+    }
+    // :tchap: end
 
     private fun CoroutineScope.lockIfNeeded(gracePeriod: Duration = Duration.ZERO) = launch {
         if (isPinSetup().first()) {

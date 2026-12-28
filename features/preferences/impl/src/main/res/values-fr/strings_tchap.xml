@@ -26,4 +26,8 @@
     <string name="tchap_screen_advanced_settings_clear_cache">"Vider le cache"</string>
     <string name="tchap_screen_notification_settings_account_notifications_title">"Activer les notifications du compte (tous les appareils)"</string>
     <string name="tchap_screen_notification_settings_account_notifications_disabled_banner">"Les notifications sont désactivées pour l\'ensemble de votre compte Tchap. Vous ne recevrez aucune notification sur aucun appareil."</string>
+    <string name="tchap_screen_screenshots_section_title">"Captures d\'écran"</string>
+    <string name="tchap_screen_screenshots_allow_title">"Autoriser les captures d\'écran"</string>
+    <string name="tchap_screen_screenshots_allow_remaining">"Autorisé pendant encore %1$s"</string>
+    <string name="tchap_screen_screenshots_allow_description">"Autorise les captures d\'image et les enregistrements d\'écran pendant 3 minutes, puis se désactive automatiquement. Le blocage par défaut protège vos échanges contre les programmes malveillants susceptibles de capturer votre écran sans votre autorisation."</string>
 </resources>

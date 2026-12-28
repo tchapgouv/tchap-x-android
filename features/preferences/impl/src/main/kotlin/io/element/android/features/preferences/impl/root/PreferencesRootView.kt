@@ -271,7 +271,7 @@ private fun AppSettingsSection(
         // :tchap: Add Rageshake Settings
         ListItem(
             content = { Text(stringResource(id = CommonStrings.tchap_common_rageshake)) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Warning())),
+            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Mobile())),
             onClick = onOpenRageshakeSettings,
         )
         // :tchap: end

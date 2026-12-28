@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -47,6 +48,10 @@ private val messageSoundDisplayNameKey = stringPreferencesKey("notificationMessa
 private val callRingtoneUriKey = stringPreferencesKey("notificationCallRingtoneUri")
 private val callRingtoneChannelVersionKey = intPreferencesKey("notificationCallRingtoneChannelVersion")
 private val callRingtoneDisplayNameKey = stringPreferencesKey("notificationCallRingtoneDisplayName")
+
+// :tchap: Allow temporary screenshots
+private val allowScreenshotsUntilKey = longPreferencesKey("allowScreenshotsUntil")
+// :tchap: end
 
 // URLs never contain a newline, so it is a safe delimiter to persist an ordered list in a single String.
 private const val HOMESERVER_HISTORY_DELIMITER = "\n"
@@ -284,6 +289,24 @@ class DefaultAppPreferencesStore(
             callRingtoneDisplayName = prefs[callRingtoneDisplayNameKey],
         )
     }
+
+    // :tchap: Allow temporary screenshots
+    override suspend fun setAllowScreenshotsUntil(untilEpochMillis: Long?) {
+        store.edit { prefs ->
+            if (untilEpochMillis != null) {
+                prefs[allowScreenshotsUntilKey] = untilEpochMillis
+            } else {
+                prefs.remove(allowScreenshotsUntilKey)
+            }
+        }
+    }
+
+    override fun getAllowScreenshotsUntilFlow(): Flow<Long?> {
+        return store.data.map { prefs ->
+            prefs[allowScreenshotsUntilKey]
+        }
+    }
+    // :tchap: end
 
     override suspend fun reset() {
         store.edit { it.clear() }
