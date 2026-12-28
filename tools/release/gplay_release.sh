@@ -31,7 +31,10 @@
 #     "Release to testing tracks". To publish on the production track, the permission "Release to production, exclude
 #     devices, and use Play App Signing" is also required.
 
-releaseNotesLanguage="en-US"
+# :tchap: Google Play auto upload - Use French release notes
+# releaseNotesLanguage="en-US"
+releaseNotesLanguage="fr-FR"
+# :tchap: end
 # Exit code of the upload command when the release has been committed, but not sent for review.
 exitCodeNotSentForReview=2
 # The access token is valid for 1 hour. Renew it after this duration, in seconds, to keep a safety margin.
@@ -43,15 +46,26 @@ fail() {
 }
 
 usage() {
+# :tchap: Google Play auto upload - Document internal testing track
+#   cat >&2 << EOF
+# Usage:
+#   $0 check <packageName> <track>
+#   $0 upload <packageName> <track> <version> <versionCode> <signedAabPath> <releaseNotesFile>
+#   $0 download-universal-apk <packageName> <versionCode> <outputApkPath>
+# <packageName> is the applicationId of the application on Google Play, for instance io.element.android.x.
+# <track> is "beta" (the open testing track) or "production".
+# See the header of $0 for more details.
+# EOF
   cat >&2 << EOF
 Usage:
   $0 check <packageName> <track>
   $0 upload <packageName> <track> <version> <versionCode> <signedAabPath> <releaseNotesFile>
   $0 download-universal-apk <packageName> <versionCode> <outputApkPath>
-<packageName> is the applicationId of the application on Google Play, for instance io.element.android.x.
-<track> is "beta" (the open testing track) or "production".
+<packageName> is the applicationId of the application on Google Play, for instance fr.gouv.tchap.android.x.
+<track> is "internal" (the internal testing track), "beta" (the open testing track) or "production".
 See the header of $0 for more details.
 EOF
+# :tchap: end
   exit 1
 }
 
@@ -71,6 +85,9 @@ setPackageName() {
 setTrack() {
   track="$1"
   case "${track}" in
+    # :tchap: Google Play auto upload - Support internal testing track
+    internal) trackLabel="internal testing" ;;
+    # :tchap: end
     # "beta" is the name of the open testing track in the API.
     beta) trackLabel="open testing" ;;
     production) trackLabel="production" ;;
@@ -86,9 +103,14 @@ base64Url() {
 # Get an OAuth access token for the service account, using a JWT signed with its private key.
 # See https://developers.google.com/identity/protocols/oauth2/service-account#httprest
 authenticate() {
-  local keyFile="${ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH}"
-  [[ -n "${keyFile}" ]] || fail "ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment."
-  [[ -f "${keyFile}" ]] || fail "the file ${keyFile} (ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH) does not exist."
+# :tchap: Google Play auto upload - Use Tchap service account env var
+#   local keyFile="${ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH}"
+#   [[ -n "${keyFile}" ]] || fail "ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment."
+#   [[ -f "${keyFile}" ]] || fail "the file ${keyFile} (ELEMENT_X_GPLAY_SERVICE_ACCOUNT_PATH) does not exist."
+  local keyFile="${TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH}"
+  [[ -n "${keyFile}" ]] || fail "TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH is not defined in the environment."
+  [[ -f "${keyFile}" ]] || fail "the file ${keyFile} (TCHAP_X_GPLAY_SERVICE_ACCOUNT_PATH) does not exist."
+# :tchap: end
   for tool in curl jq openssl; do
     command -v "${tool}" &> /dev/null || fail "${tool} is not installed."
   done
@@ -244,10 +266,14 @@ upload() {
 
   printf "Creating the release on the track %s...\n" "${track}"
   # The release name follows the format used by the Play Console: "versionCode (versionName)".
+  # :tchap: Google Play auto upload - Use version as release name
+  # local releaseName="${versionCode} (${version})"
+  local releaseName="${version}"
+  # :tchap: end
   local trackBody
   trackBody=$(jq -n \
     --arg track "${track}" \
-    --arg name "${versionCode} (${version})" \
+    --arg name "${releaseName}" \
     --arg versionCode "${versionCode}" \
     --arg language "${releaseNotesLanguage}" \
     --rawfile notes "${releaseNotesFile}" \
