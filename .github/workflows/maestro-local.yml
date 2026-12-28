@@ -39,7 +39,10 @@ jobs:
         with:
           free-disk-space: 'true'
       - name: Assemble debug APK
-        run: ./gradlew :app:assembleGplayTchapWithpinningDebug $CI_GRADLE_ARG_PROPERTIES
+        # :tchap: Adapt Maestro CI workflow for Tchap - Build tchapDev debug flavor
+        # run: ./gradlew :app:assembleGplayTchapWithpinningDebug $CI_GRADLE_ARG_PROPERTIES
+        run: ./gradlew :app:assembleGplayTchapDevWithpinningDebug $CI_GRADLE_ARG_PROPERTIES
+        # :tchap: end
         env:
           ELEMENT_ANDROID_MAPTILER_API_KEY: ${{ secrets.MAPTILER_KEY }}
           ELEMENT_ANDROID_MAPTILER_LIGHT_MAP_ID: ${{ secrets.MAPTILER_LIGHT_MAP_ID }}
@@ -48,8 +51,12 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: elementx-apk-maestro
+          # :tchap: Adapt Maestro CI workflow for Tchap - Upload tchapDev debug x86_64 APK
+          # path: |
+          #   app/build/outputs/apk/gplayTchapWithpinning/debug/app-gplay-tchap-withpinning-x86_64-debug.apk
           path: |
-            app/build/outputs/apk/gplayTchapWithpinning/debug/app-gplay-tchap-withpinning-x86_64-debug.apk
+            app/build/outputs/apk/gplayTchapDevWithpinning/debug/app-gplay-tchapDev-withpinning-x86_64-debug.apk
+          # :tchap: end
           retention-days: 5
           overwrite: true
           if-no-files-found: error
@@ -91,24 +98,42 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         continue-on-error: true
         env:
-          MAESTRO_USERNAME: maestroelement
-          MAESTRO_PASSWORD: ${{ secrets.MATRIX_MAESTRO_ACCOUNT_PASSWORD }}
-          MAESTRO_RECOVERY_KEY: ${{ secrets.MATRIX_MAESTRO_ACCOUNT_RECOVERY_KEY }}
-          MAESTRO_ROOM_NAME: MyRoom
-          MAESTRO_INVITEE1_MXID: "@maestroelement2:matrix.org"
-          MAESTRO_INVITEE2_MXID: "@maestroelement3:matrix.org"
-          MAESTRO_APP_ID: io.element.android.x.debug
+          # :tchap: Adapt Maestro CI workflow for Tchap - Use Tchap secrets and app identifiers
+          # MAESTRO_USERNAME: maestroelement
+          # MAESTRO_PASSWORD: ${{ secrets.MATRIX_MAESTRO_ACCOUNT_PASSWORD }}
+          # MAESTRO_RECOVERY_KEY: ${{ secrets.MATRIX_MAESTRO_ACCOUNT_RECOVERY_KEY }}
+          # MAESTRO_ROOM_NAME: MyRoom
+          # MAESTRO_INVITEE1_MXID: "@maestroelement2:matrix.org"
+          # MAESTRO_INVITEE2_MXID: "@maestroelement3:matrix.org"
+          # MAESTRO_APP_ID: io.element.android.x.debug
+          MAESTRO_USERNAME: ${{ secrets.MAESTRO_USERNAME }}
+          MAESTRO_PASSWORD: ${{ secrets.MAESTRO_PASSWORD }}
+          MAESTRO_RECOVERY_KEY: ${{ secrets.MAESTRO_RECOVERY_KEY }}
+          MAESTRO_ROOM_NAME: ${{ secrets.MAESTRO_ROOM_NAME }}
+          MAESTRO_INVITEE1_MXID: ${{ secrets.MAESTRO_INVITEE1_MXID }}
+          MAESTRO_INVITEE2_MXID: ${{ secrets.MAESTRO_INVITEE2_MXID }}
+          MAESTRO_TOTP_SECRET: ${{ secrets.MAESTRO_TOTP_SECRET }}
+          MAESTRO_SPACE_NAME: ${{ secrets.MAESTRO_SPACE_NAME }}
+          MAESTRO_SPACE_DESCRIPTION: ${{ secrets.MAESTRO_SPACE_DESCRIPTION }}
+          MAESTRO_APP_ID: fr.gouv.tchap.android.x.dev.debug
+          MAESTRO_APP_NAME: "Tchap dev dbg"
+          # :tchap: end
         with:
           api-level: ${{ env.API_LEVEL }}
           arch: ${{ env.ARCH }}
           profile: ${{ env.DEVICE }}
           target: ${{ env.TARGET }}
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # :tchap: Adapt Maestro CI workflow for Tchap - Enable virtual camera for picture.yaml test
+          # emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          # :tchap: end
           disable-animations: true
           disk-size: 3G
           script: |
-            .github/workflows/scripts/maestro/maestro-local-with-screen-recording.sh app-gplay-tchap-withpinning-x86_64-debug.apk
-            .github/workflows/scripts/maestro/maestro-local-with-screen-recording.sh app-gplay-x86_64-debug.apk
+            # :tchap: Adapt Maestro CI workflow for Tchap - Run Maestro against tchapDev debug APK
+            # .github/workflows/scripts/maestro/maestro-local-with-screen-recording.sh app-gplay-x86_64-debug.apk
+            .github/workflows/scripts/maestro/maestro-local-with-screen-recording.sh app-gplay-tchapDev-withpinning-x86_64-debug.apk
+            # :tchap: end
       - name: Set up Python
         if: always()
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -117,11 +142,24 @@ jobs:
       - name: End all the remaining sessions of the Maestro account
         if: always()
         continue-on-error: true
+        # :tchap: Adapt Maestro CI workflow for Tchap - Use Tchap secrets if MAESTRO_HOMESERVER is configured
+        # env:
+        #   MAS_PASSWORD: ${{ secrets.MATRIX_MAESTRO_ACCOUNT_PASSWORD }}
+        # run: |
+        #   pip install requests
+        #   python3 ./tools/mas/delete_all_sessions.py --homeserver matrix.org --username maestroelement
         env:
-          MAS_PASSWORD: ${{ secrets.MATRIX_MAESTRO_ACCOUNT_PASSWORD }}
+          MAS_HOMESERVER: ${{ secrets.MAESTRO_HOMESERVER }}
+          MAS_USERNAME: ${{ secrets.MAESTRO_USERNAME }}
+          MAS_PASSWORD: ${{ secrets.MAESTRO_PASSWORD }}
         run: |
-          pip install requests
-          python3 ./tools/mas/delete_all_sessions.py --homeserver matrix.org --username maestroelement
+          if [ -n "$MAS_HOMESERVER" ]; then
+            pip install requests
+            python3 ./tools/mas/delete_all_sessions.py --homeserver "$MAS_HOMESERVER" --username "$MAS_USERNAME"
+          else
+            echo "Skipping MAS session cleanup (MAESTRO_HOMESERVER secret not set)."
+          fi
+        # :tchap: end
       - name: Upload test results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

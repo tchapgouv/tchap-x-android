@@ -1,0 +1,89 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Verify timeline contextual menus, bottom sheets (reactions, forward) and composer menus
+- scrollUntilVisible:
+    element: "Hello world! ${output.runId}"
+    direction: UP
+    centerElement: true
+
+## Custom reaction emoji picker bottom sheet
+- longPressOn: "Hello world! ${output.runId}"
+- tapOn: "Réagir avec d’autres émojis"
+- extendedWaitUntil:
+    visible: "Chercher des emojis"
+    timeout: 10000
+- takeScreenshot: build/maestro/540-CustomReactionSheet
+- back
+
+# Note: ReactionSummaryView cannot be triggered via Maestro selectors because TimelineItemReactionsView uses hideFromAccessibility() in upstream Element X.
+
+## Forward message screen (enters selection mode first, then tap "Transférer" in top bar)
+- longPressOn: "Hello world! ${output.runId}"
+- scrollUntilVisible:
+    element: "Transférer"
+- tapOn: "Transférer"
+- extendedWaitUntil:
+    visible: "Transférer"
+    timeout: 10000
+- tapOn: "Transférer"
+- extendedWaitUntil:
+    visible: "Transférer à"
+    timeout: 10000
+- takeScreenshot: build/maestro/542-ForwardMessage
+- back
+# Exit selection mode (kept active when cancelling forward)
+- back
+
+## Composer: text formatting toolbar
+- tapOn: "Ajouter une pièce jointe"
+- scrollUntilVisible:
+    element: "Formatage du texte"
+    direction: DOWN
+- tapOn: "Formatage du texte"
+- waitForAnimationToEnd
+- takeScreenshot: build/maestro/543-TextFormatting
+- tapOn: "Définir un lien"
+- extendedWaitUntil:
+    visible: "Créer un lien"
+    timeout: 10000
+- assertVisible: "Texte"
+- assertVisible: "Lien"
+- takeScreenshot: build/maestro/543b-TextComposerLinkDialog
+- tapOn:
+    id: "dialog-negative"
+- tapOn: "Annuler et fermer les options de formatage"
+- extendedWaitUntil:
+    visible:
+      id: "text_editor"
+    timeout: 10000
+
+- tapOn: "Ajouter un emoji"
+- extendedWaitUntil:
+    visible: "Chercher des emojis"
+    timeout: 10000
+- assertVisible: "Supprimer le caractère situé avant le curseur"
+- takeScreenshot: build/maestro/543c-ComposerEmojiPicker
+- back
+
+## Composer: slash command suggestions menu
+- tapOn:
+    id: "text_editor"
+- inputText: "/"
+- waitForAnimationToEnd
+- takeScreenshot: build/maestro/544-ComposerSuggestions
+- eraseText: 5
+- hideKeyboard
+
+- runFlow:
+    when:
+      visible:
+        id: "message_read_receipts"
+    commands:
+      - tapOn:
+          id: "message_read_receipts"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Vu par"
+          timeout: 10000
+      - takeScreenshot: build/maestro/545-ReadReceiptSheet
+      - back

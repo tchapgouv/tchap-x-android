@@ -1,0 +1,118 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Verify Spaces tab, Tchap space filtering, Space details screen and topic bottom sheet
+- tapOn: "Espaces"
+- extendedWaitUntil:
+    visible: ${MAESTRO_SPACE_NAME}
+    timeout: 15000
+- assertVisible: "Accueil"
+- assertVisible: "Toutes les conversations"
+- assertVisible: ${MAESTRO_SPACE_NAME}
+- takeScreenshot: build/maestro/350-SpacesTab
+
+## Filter conversations by space (Tchap default click behavior on a space)
+- tapOn: ${MAESTRO_SPACE_NAME}
+- extendedWaitUntil:
+    visible: ${MAESTRO_ROOM_NAME}
+    timeout: 10000
+- assertVisible: ${MAESTRO_SPACE_NAME}
+- takeScreenshot: build/maestro/351-SpaceFilteredRoomList
+
+## Open SpaceView via trailing Info button ("Afficher les détails")
+- tapOn: "Espaces"
+- extendedWaitUntil:
+    visible: ${MAESTRO_SPACE_NAME}
+    timeout: 10000
+- tapOn:
+    text: "Afficher les détails"
+    rightOf: ${MAESTRO_SPACE_NAME}
+- extendedWaitUntil:
+    visible: ${MAESTRO_SPACE_DESCRIPTION}
+    timeout: 10000
+- assertVisible: ${MAESTRO_SPACE_NAME}
+- assertVisible: ${MAESTRO_ROOM_NAME}
+- takeScreenshot: build/maestro/352-SpaceDetails
+
+## Open space description bottom sheet (TopicViewerBottomSheet)
+- tapOn: ${MAESTRO_SPACE_DESCRIPTION}
+- assertVisible: "Description"
+- assertVisible: ${MAESTRO_SPACE_DESCRIPTION}
+- back
+
+- tapOn:
+    point: "94%, 7%"
+- extendedWaitUntil:
+    visible: "Voir les membres"
+    timeout: 10000
+- assertVisible: "Partager"
+- assertVisible: "Quitter l’espace"
+- takeScreenshot: build/maestro/352b-SpaceOverflowMenu
+- back
+
+## Open Space settings by tapping space title in TopAppBar (test account is admin)
+- tapOn:
+    text: ${MAESTRO_SPACE_NAME}
+    index: 0
+- extendedWaitUntil:
+    visible: "Paramètres"
+    timeout: 10000
+- assertVisible: ${MAESTRO_SPACE_NAME}
+- assertVisible: "Sécurité & confidentialité"
+- assertVisible: "Membres"
+- assertVisible: "Rôles & autorisations"
+- assertVisible: "Quitter l’espace"
+- takeScreenshot: build/maestro/353-SpaceSettings
+
+- tapOn: ${MAESTRO_SPACE_NAME}
+- extendedWaitUntil:
+    visible: "Modifier les détails"
+    timeout: 10000
+- assertVisible: "Nom"
+- assertVisible: "Enregistrer"
+- takeScreenshot: build/maestro/353b-SpaceDetailsEdit
+- back
+- extendedWaitUntil:
+    visible: "Sécurité & confidentialité"
+    timeout: 10000
+
+## Space security & privacy
+- tapOn: "Sécurité & confidentialité"
+- extendedWaitUntil:
+    visible: "Accès à l'historique"
+    timeout: 10000
+- back
+
+## Space members
+- tapOn: "Membres"
+- extendedWaitUntil:
+    visible: "Membres"
+    timeout: 10000
+- back
+
+## Space roles & permissions
+- tapOn: "Rôles & autorisations"
+- extendedWaitUntil:
+    visible: "Rôles & autorisations"
+    timeout: 10000
+- assertVisible: "Administrateurs.*"
+- assertVisible: "Modérateurs"
+- back
+
+## Leave space screen (without confirming)
+- tapOn: "Quitter l’espace"
+- extendedWaitUntil:
+    visible: "Quitter .*|Transfert de propriété|Vous êtes le seul administrateur.*"
+    timeout: 10000
+- takeScreenshot: build/maestro/354-LeaveSpace
+- back
+
+## Back to SpaceView
+- back
+
+## Back to Spaces tab and reset filter to Home ("Accueil")
+- back
+- extendedWaitUntil:
+    visible: "Toutes les conversations"
+    timeout: 10000
+- tapOn: "Toutes les conversations"
+- runFlow: ../assertions/assertHomeDisplayed.yaml

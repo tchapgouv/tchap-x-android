@@ -1,0 +1,65 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Verify Threads screens (thread view + threads list) and Pinned messages screen
+- scrollUntilVisible:
+    element: "Hello world! ${output.runId}"
+    direction: UP
+    centerElement: true
+
+## Open thread view on a message and send a reply (so the "Fils de discussion" icon appears in top bar)
+- longPressOn: "Hello world! ${output.runId}"
+- scrollUntilVisible:
+    element: "Répondre dans le fil de discussion"
+- tapOn: "Répondre dans le fil de discussion"
+- extendedWaitUntil:
+    visible:
+      id: "text_editor"
+    timeout: 10000
+- tapOn:
+    id: "text_editor"
+- inputText: "Thread reply ${output.runId}"
+- tapOn: "Envoyer un message"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Thread reply ${output.runId}"
+    timeout: 10000
+- takeScreenshot: build/maestro/550-ThreadView
+- back
+
+## Open Threads list from top bar
+- extendedWaitUntil:
+    visible: "Fils de discussion"
+    timeout: 10000
+- tapOn: "Fils de discussion"
+- extendedWaitUntil:
+    visible: "Discussions dans ${MAESTRO_ROOM_NAME}"
+    timeout: 10000
+- takeScreenshot: build/maestro/551-ThreadsList
+- back
+
+## Pin a message, open Pinned messages list, then unpin to keep room clean
+- scrollUntilVisible:
+    element: "Hello world! ${output.runId}"
+    direction: UP
+    centerElement: true
+- longPressOn: "Hello world! ${output.runId}"
+- scrollUntilVisible:
+    element: "Épingler"
+- tapOn: "Épingler"
+- extendedWaitUntil:
+    visible: "Voir tout"
+    timeout: 10000
+- tapOn: "Voir tout"
+- extendedWaitUntil:
+    visible: "Hello world! ${output.runId}"
+    timeout: 10000
+- takeScreenshot: build/maestro/552-PinnedMessagesList
+## Unpin the message directly from the pinned list so the room stays clean
+- longPressOn: "Hello world! ${output.runId}"
+- scrollUntilVisible:
+    element: "Désépingler"
+- tapOn: "Désépingler"
+- extendedWaitUntil:
+    notVisible: "Hello world! ${output.runId}"
+    timeout: 10000
+- back

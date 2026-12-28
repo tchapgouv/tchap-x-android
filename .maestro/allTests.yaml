@@ -3,8 +3,60 @@ androidWebViewHierarchy: devtools
 ---
 ## Check that all env variables required in the whole test suite are declared (to fail faster)
 - runScript: ./scripts/checkEnv.js
-- runFlow: tests/init.yaml
-- runFlow: tests/account/login.yaml
-- runFlow: tests/settings/settings.yaml
-- runFlow: tests/roomList/roomList.yaml
-- runFlow: tests/account/logout.yaml
+- runScript: ./scripts/parseStartStep.js
+
+## When resuming after step 1, kill & relaunch the app without clearing data to start from a clean screen
+- runFlow:
+    when:
+      true: ${Number(output.startStep) > 1}
+    commands:
+      - stopApp
+      - launchApp:
+          clearState: false
+          clearKeychain: false
+- runFlow:
+    when:
+      true: ${Number(output.startStep) === 2 || Number(output.startStep) === 6}
+    file: tests/assertions/assertInitDisplayed.yaml
+- runFlow:
+    when:
+      true: ${Number(output.startStep) === 3 || Number(output.startStep) === 4 || Number(output.startStep) === 5 || Number(output.startStep) === 7}
+    file: tests/assertions/assertHomeDisplayed.yaml
+
+## 1. init
+- runFlow:
+    when:
+      true: ${Number(output.startStep) <= 1}
+    file: tests/init.yaml
+## 2. login
+- runFlow:
+    when:
+      true: ${Number(output.startStep) <= 2}
+    file: tests/account/login.yaml
+## 3. settings
+- runFlow:
+    when:
+      true: ${Number(output.startStep) <= 3}
+    file: tests/settings/settings.yaml
+## 4. roomList
+- runFlow:
+    when:
+      true: ${Number(output.startStep) <= 4}
+    file: tests/roomList/roomList.yaml
+## 5. logout
+- runFlow:
+    when:
+      true: ${Number(output.startStep) <= 5}
+    file: tests/account/logout.yaml
+## 6. relogin (switch account + second login, optional)
+- runFlow:
+    when:
+      true: ${Number(output.testLoginFromClassic) === 1 && Number(output.startStep) <= 6}
+    commands:
+      - tapOn: "Utiliser un autre compte"
+      - runFlow: tests/account/login.yaml
+## 7. logout2 (optional)
+- runFlow:
+    when:
+      true: ${Number(output.testLoginFromClassic) === 1 && Number(output.startStep) <= 7}
+    file: tests/account/logout.yaml

@@ -1,0 +1,31 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Search for the current run's message in the Messages tab (after timeline.yaml sent it) and verify results + Tchap history limit sheet
+- tapOn: "Rechercher"
+- inputText: ${output.runId || "hello world"}
+- assertVisible: "Messages"
+- tapOn: "Messages"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*Hello world! ${output.runId || ''}.*"
+    timeout: 15000
+- assertVisible: ${MAESTRO_ROOM_NAME}
+- takeScreenshot: build/maestro/402-SearchMessagesResults
+
+## Verify Tchap search history limit bottom sheet ("En savoir plus")
+- scrollUntilVisible:
+    element: "En savoir plus"
+    direction: DOWN
+- assertVisible: "La recherche porte sur les messages les plus récents."
+- tapOn: "En savoir plus"
+- extendedWaitUntil:
+    visible: "(?s)La recherche s'effectue directement sur votre appareil.*"
+    timeout: 10000
+- assertVisible: "J’ai compris"
+- takeScreenshot: build/maestro/403-SearchHistoryLimitSheet
+- tapOn: "J’ai compris"
+
+## Close search and return to Home
+- tapOn: "Effacer le champ de recherche"
+- tapOn: "Retour"
+- runFlow: ../assertions/assertHomeDisplayed.yaml

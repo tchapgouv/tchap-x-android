@@ -1,12 +1,42 @@
 appId: ${MAESTRO_APP_ID}
 ---
 - takeScreenshot: build/maestro/520-Timeline
-- tapOn: "Add attachment"
-- tapOn: "Share location"
-- tapOn: "Share my location"
+- tapOn: "Ajouter une pièce jointe"
+- tapOn: "Partager votre position"
+- runFlow:
+    when:
+      visible: "Lorsque vous utilisez l'appli"
+    commands:
+      - tapOn: "Lorsque vous utilisez l'appli"
+- tapOn: "Partager ma position"
 # The location item has no text to assert on, so at least ensure that we are back to the timeline
 - extendedWaitUntil:
     visible:
       id: "text_editor"
     timeout: 10000
 - takeScreenshot: build/maestro/521-Timeline
+- tapOn: "Ajouter une pièce jointe"
+- tapOn: "Partager votre position"
+- extendedWaitUntil:
+    visible: "Partager la position en continu"
+    timeout: 10000
+- tapOn: "Partager la position en continu"
+- runFlow:
+    when:
+      visible: "Votre historique de localisation en direct.*"
+    commands:
+      - takeScreenshot: build/maestro/522-LiveLocationDisclaimer
+      - tapOn: "Accepter"
+- extendedWaitUntil:
+    visible: "Choisissez la durée pendant laquelle vous partagerez votre position en direct."
+    timeout: 10000
+- tapOn: "Continuer"
+- extendedWaitUntil:
+    visible: "Partage de la position en direct"
+    timeout: 15000
+- assertVisible: "Arrêter"
+- takeScreenshot: build/maestro/523-LiveLocationBanner
+- tapOn: "Arrêter"
+- extendedWaitUntil:
+    notVisible: "Partage de la position en direct"
+    timeout: 10000

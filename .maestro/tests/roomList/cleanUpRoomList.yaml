@@ -7,11 +7,23 @@ appId: ${MAESTRO_APP_ID}
 - repeat:
     times: 5
     while:
-      visible: 'aRoomName'
+      visible: 'aRoomName.*'
     commands:
-      - longPressOn: 'aRoomName'
+      - longPressOn: "aRoomName.*"
       - tapOn:
-          text: "Leave room"
+          text: "Quitter le salon"
+          index: 0
+      - tapOn:
+          id: "dialog-positive"
+      - waitForAnimationToEnd
+- repeat:
+    times: 5
+    while:
+      visible: 'aUnencryptedRoom.*'
+    commands:
+      - longPressOn: "aUnencryptedRoom.*"
+      - tapOn:
+          text: "Quitter le salon"
           index: 0
       - tapOn:
           id: "dialog-positive"
@@ -24,7 +36,7 @@ appId: ${MAESTRO_APP_ID}
     commands:
       - longPressOn: ${MAESTRO_INVITEE1_MXID.substring(1, MAESTRO_INVITEE1_MXID.indexOf(':'))}
       - tapOn:
-          text: "Leave room"
+          text: "Quitter le salon"
           index: 0
       - tapOn:
           id: "dialog-positive"

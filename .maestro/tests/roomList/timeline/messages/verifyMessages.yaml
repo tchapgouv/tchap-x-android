@@ -1,0 +1,111 @@
+appId: ${MAESTRO_APP_ID}
+---
+- takeScreenshot: build/maestro/520-TimelineMessages
+- scrollUntilVisible:
+    element: "Hello world! ${output.runId}"
+    direction: UP
+    centerElement: true
+- assertVisible: "Hello world! ${output.runId}"
+- longPressOn: "Hello world! ${output.runId}"
+- assertVisible: "👍️"
+- assertVisible: "Réagir avec d’autres émojis"
+- scrollUntilVisible:
+    element: "Supprimer"
+- assertVisible: "Répondre"
+- assertVisible: "Répondre dans le fil de discussion"
+- assertVisible: "Transférer"
+- assertVisible: "Modifier"
+- assertVisible: "Copier le lien vers le message"
+- assertVisible: "Épingler"
+- assertVisible: "Copier le texte"
+- assertVisible: "Supprimer"
+- tapOn: "👍️"
+- scrollUntilVisible:
+    element: "Position partagée"
+    direction: DOWN
+- assertVisible: "Position partagée"
+- tapOn: "Position partagée"
+- assertVisible: "Position"
+- assertVisible: "© DINUM (data.gouv.fr) © OpenMapTiles © Contributeurs OpenStreetMap"
+- tapOn: "Déplacer la carte vers ma position"
+- assertVisible: "Partager"
+- tapOn: "Retour"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Déplacer la carte vers ma position"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible:
+      id: "text_editor"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "I am a poll ${output.runId}"
+    direction: DOWN
+- assertVisible: "I am a poll ${output.runId}"
+- scrollUntilVisible:
+    element: "Answer 1. 0 vote"
+    direction: DOWN
+- assertVisible: "Answer 1. 0 vote"
+- tapOn: "Answer 1. 0 vote"
+- assertVisible: "Answer 1. 1 vote. 100 pour cent du total des votes"
+- scrollUntilVisible:
+    element: "Terminer le sondage"
+    direction: DOWN
+- tapOn: "Terminer le sondage"
+- tapOn:
+    id: "dialog-positive"
+- assertVisible: "Answer 1. 1 vote. 100 pour cent du total des votes. C’est la réponse gagnante"
+- scrollUntilVisible:
+    element: "I am a picture legend!"
+    direction: DOWN
+- assertVisible: "Image: I am a picture legend!"
+- tapOn: "Image: I am a picture legend!"
+- extendedWaitUntil:
+    visible: "Partager"
+    timeout: 10000
+- assertVisible: "Télécharger"
+- assertVisible: "Afficher les détails"
+- tapOn: "Afficher les détails"
+- extendedWaitUntil:
+    visible: "Informations sur le fichier"
+    timeout: 10000
+- assertVisible: "Envoyé par"
+- assertVisible: "Nom du fichier"
+- assertVisible: "Ouvrir avec"
+- scrollUntilVisible:
+    direction: DOWN
+    element: "Voir dans la discussion"
+- assertVisible: "Voir dans la discussion"
+- scrollUntilVisible:
+    direction: DOWN
+    element: "Transférer"
+- assertVisible: "Transférer"
+- scrollUntilVisible:
+    direction: DOWN
+    element: "Supprimer le fichier"
+- takeScreenshot: build/maestro/520b-MediaDetailsSheet
+- tapOn: "Supprimer le fichier"
+- extendedWaitUntil:
+    visible: "Supprimer le fichier.*"
+    timeout: 10000
+- assertVisible: "Supprimer"
+- assertVisible: "Annuler"
+- takeScreenshot: build/maestro/520c-MediaDeleteConfirmationSheet
+- tapOn: "Annuler"
+- runFlow:
+    when:
+      visible: "Informations sur le fichier|Ouvrir avec|Supprimer le fichier"
+    commands:
+      - back
+- back
+- scrollUntilVisible:
+    element: "Image: I am a gallery legend!"
+    direction: DOWN
+- assertVisible: "Image: I am a gallery legend!"
+- scrollUntilVisible:
+    element: "Image"
+    direction: DOWN
+- assertVisible: "Image"
+- takeScreenshot: build/maestro/521-TimelineMessages

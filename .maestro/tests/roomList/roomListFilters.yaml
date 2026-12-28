@@ -1,0 +1,40 @@
+appId: ${MAESTRO_APP_ID}
+---
+# Purpose: Check room list filter chips display and toggle without breaking the list
+- runFlow: ../assertions/assertRoomListSynced.yaml
+
+- assertVisible: "Non-lus"
+- tapOn: "Non-lus"
+- waitForAnimationToEnd
+- tapOn: "Non-lus"
+
+- assertVisible: "Personnes"
+- tapOn: "Personnes"
+- waitForAnimationToEnd
+- tapOn: "Personnes"
+
+- assertVisible: "Salons"
+- tapOn: "Salons"
+- waitForAnimationToEnd
+- tapOn: "Salons"
+
+# Reveal chips further to the right in the horizontal LazyRow
+- swipe:
+    from:
+      text: "Salons"
+    direction: LEFT
+- assertVisible: "Favoris"
+- tapOn: "Favoris"
+- waitForAnimationToEnd
+- tapOn: "Favoris"
+
+- swipe:
+    from:
+      text: "Salons"
+    direction: LEFT
+- assertVisible: "Invitations"
+- tapOn: "Invitations"
+- waitForAnimationToEnd
+- tapOn: "Invitations"
+
+- runFlow: ../assertions/assertHomeDisplayed.yaml

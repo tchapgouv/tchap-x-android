@@ -5,7 +5,7 @@ appId: ${MAESTRO_APP_ID}
     id: "text_editor"
 # Use a unique message so that a message sent by a previous run cannot satisfy the assertion
 - inputText: "Hello world! ${output.runId}"
-- tapOn: "Send message"
+- tapOn: "Envoyer un message"
 - hideKeyboard
 - extendedWaitUntil:
     visible: "Hello world! ${output.runId}"
