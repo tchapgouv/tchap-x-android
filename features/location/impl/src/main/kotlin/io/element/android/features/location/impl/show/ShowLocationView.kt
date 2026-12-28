@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import fr.gouv.tchap.android.features.location.api.TchapMapRuntime
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.features.location.api.internal.rememberTileStyleUrl
 import io.element.android.features.location.impl.R
@@ -103,6 +104,9 @@ private fun ShowLocationViewContent(
     modifier: Modifier = Modifier,
 ) {
     val tileStyleUrl = rememberTileStyleUrl(state.mapTilerConfig)
+    // :tchap: Map snapshot rendering - Configure custom HTTP resource provider before runtime init
+    TchapMapRuntime.ensureConfigured()
+    // :tchap: end
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(tileStyleUrl),
         initialCameraPosition = MapDefaults.defaultCameraPosition,
